@@ -31,7 +31,7 @@ To add a role (for example `info`), add it to both `theme.light` and `theme.dark
 
 ## Changing things later
 
-Always end with `npm run tokens:build` then `npm run tokens:check`, and show the user what changed (`git diff tokens/`).
+Always end with `pnpm tokens:build` then `pnpm tokens:check`, and show the user what changed (`git diff tokens/`).
 
 - **One semantic color** ("make the primary darker"): point the alias to another step in `theme.light` and/or `theme.dark`.
 - **Font or radius:** edit `font.family.sans` or the `radius` values (keep the ×0.5 / ×1.5 / ×2 ratios), and update the inputs recorded in `$extensions`.

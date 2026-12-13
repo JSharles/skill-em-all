@@ -34,8 +34,8 @@ Follow `references/stories-and-tests.md`: a story per visible state, `play` func
 Run the story tests for this component, then the type check:
 
 ```bash
-npx vitest run --project=storybook src/components/<Name>
-npx tsc --noEmit -p tsconfig.app.json   # or the project's type-check command
+pnpm exec vitest run --project=storybook src/components/<Name>
+pnpm exec tsc --noEmit -p tsconfig.app.json   # or the project's type-check command
 ```
 
 Fix failures at their cause. An accessibility failure is a real bug: don't switch the story to `a11y: { test: "todo" }` without the user's agreement. Go through the definition of done in `references/component-checklist.md` section 1 before reporting.

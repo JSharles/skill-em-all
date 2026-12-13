@@ -14,15 +14,15 @@ Commands and configuration for step 3 of the setup workflow. Versions checked in
 
 ## 1. New project or existing project
 
-- **No project yet:** `npx create-vite@latest <name> --template react-ts`, then `cd <name> && npm install`. If the CLI prompts for anything, keep the defaults and do not start the dev server.
+- **No project yet:** `pnpm create vite <name> --template react-ts --no-interactive`, then `cd <name> && pnpm install`. New projects use pnpm; if `pnpm --version` fails, enable it with `corepack enable pnpm` (or `npm install -g pnpm`).
 - **Existing project:** it must build with Vite (Storybook's Vitest addon does not work with Webpack). If it uses Webpack or Next.js, stop and tell the user: the story tests need Vite. Look at what is already there (`src/styles/`, `src/components/`, an existing Storybook, Tailwind) and report conflicts before changing anything. Never delete existing styles or components; ask.
 
-Use the project's package manager (look for `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`); the commands below use npm.
+In an existing project, use the package manager it already uses (`pnpm-lock.yaml`, `package-lock.json`, `yarn.lock`, `bun.lock`) and translate the commands below, which use pnpm.
 
 ## 2. Dependencies
 
 ```bash
-npm install react-aria-components
+pnpm add react-aria-components
 ```
 
 No CSS framework: styles are CSS Modules, which Vite supports out of the box (`*.module.css`). Add the CSS Modules type declaration only if `src/vite-env.d.ts` lacks `/// <reference types="vite/client" />`.
@@ -30,19 +30,19 @@ No CSS framework: styles are CSS Modules, which Vite supports out of the box (`*
 ## 3. Storybook
 
 ```bash
-npx create-storybook@latest --features docs test a11y --package-manager=npm
+pnpm dlx --allow-build=esbuild create-storybook@latest --features docs test a11y --package-manager=pnpm
 ```
 
-`docs` gives autodocs and MDX, `test` installs `@storybook/addon-vitest` (stories run as Vitest tests in a real Chromium through Playwright; it adds a `storybook` test project to `vite.config.ts`), `a11y` installs `@storybook/addon-a11y` (axe-core on every story). Add `--yes` if it still prompts. If the browser download fails, run `npx playwright install chromium` afterwards. If Storybook is already installed, add what is missing instead:
+`docs` gives autodocs and MDX, `test` installs `@storybook/addon-vitest` (stories run as Vitest tests in a real Chromium through Playwright; it adds a `storybook` test project to `vite.config.ts`), `a11y` installs `@storybook/addon-a11y` (axe-core on every story). `--allow-build=esbuild` pre-approves esbuild's install script, which pnpm 10+ blocks by default. Add `--yes` if it still prompts. If pnpm later warns about other ignored build scripts, approve them with `pnpm approve-builds`. If the browser download fails, run `pnpm exec playwright install chromium` afterwards. If Storybook is already installed, add what is missing instead:
 
 ```bash
-npx storybook add @storybook/addon-vitest
-npx storybook add @storybook/addon-a11y
+pnpm exec storybook add @storybook/addon-vitest
+pnpm exec storybook add @storybook/addon-a11y
 ```
 
 Then delete the example stories the installer created (`src/stories/`), after checking the user did not write any of them.
 
-**TypeScript 7.** Recent Vite templates ship TypeScript 7, whose package lacks the compiler API Storybook uses for the Controls and args tables. Storybook prints a warning and falls back to an older docgen; the tests still pass. To fix it, replace the `typescript` devDependency with `"@typescript/native": "npm:typescript@^7"` and `"typescript": "npm:@typescript/typescript6@^6"`, as the warning explains, then `npm install`. Mention it to the user rather than doing it silently.
+**TypeScript 7.** Recent Vite templates ship TypeScript 7, whose package lacks the compiler API Storybook uses for the Controls and args tables. Storybook prints a warning and falls back to an older docgen; the tests still pass. To fix it, replace the `typescript` devDependency with `"@typescript/native": "npm:typescript@^7"` and `"typescript": "npm:@typescript/typescript6@^6"`, as the warning explains, then `pnpm install`. Mention it to the user rather than doing it silently.
 
 ## 4. Files copied from the skill
 
@@ -80,17 +80,17 @@ Keep the scripts the installers added (`storybook`, `build-storybook`). The Stor
 
 ## 6. Fonts
 
-The token file only stores the family name. If the font is not a system font, install it as a package so it is self-hosted, for example `npm install @fontsource-variable/inter` and `import "@fontsource-variable/inter";` in `src/main.tsx`. Use the family name the package documents (`"Inter Variable"`) in the token file, then rebuild.
+The token file only stores the family name. If the font is not a system font, install it as a package so it is self-hosted, for example `pnpm add @fontsource-variable/inter` and `import "@fontsource-variable/inter";` in `src/main.tsx`. Use the family name the package documents (`"Inter Variable"`) in the token file, then rebuild.
 
 ## 7. Verification
 
 Run, in order, and fix before reporting done:
 
 ```bash
-npm run tokens:check
-npx tsc --noEmit -p tsconfig.app.json   # or the project's own type-check command
-npm run test:stories
-npm run build-storybook
+pnpm tokens:check
+pnpm exec tsc --noEmit -p tsconfig.app.json   # or the project's own type-check command
+pnpm test:stories
+pnpm build-storybook
 ```
 
 If `test:stories` fails on accessibility, read the axe message: it is almost always a missing label or a contrast pair. Fix the cause; do not switch the story to `"todo"` without the user's agreement.

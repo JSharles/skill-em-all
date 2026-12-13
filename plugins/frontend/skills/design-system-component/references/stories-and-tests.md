@@ -10,7 +10,7 @@ One story per state a user can see, named after the state:
 - long text and a translated-length label, to prove the layout doesn't break;
 - icon-only (with `aria-label`) when the component allows it.
 
-Dark mode is covered by the theme toolbar and by `npm run tokens:check`; no duplicate dark stories.
+Dark mode is covered by the theme toolbar and by `pnpm tokens:check`; no duplicate dark stories.
 
 ## Meta
 
@@ -63,8 +63,8 @@ Cover, as they apply: pointer interaction, keyboard interaction (Tab to reach, E
 ## Running
 
 ```bash
-npm run test:stories                                   # all stories
-npx vitest run --project=storybook src/components/Switch   # one component
+pnpm test:stories                                   # all stories
+pnpm exec vitest run --project=storybook src/components/Switch   # one component
 ```
 
 When the a11y check fails, read the axe rule id and fix the cause (missing name, contrast, wrong role). Setting `parameters: { a11y: { test: "todo" } }` on a story is allowed only with the user's agreement and a comment saying why and until when.

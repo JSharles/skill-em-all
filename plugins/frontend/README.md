@@ -28,6 +28,6 @@ Both skills apply the same decisions, written into each project's `docs/design-s
 
 ## Requirements
 
-- Node 22.18+ (the token script runs TypeScript natively, with no dependencies) and npm.
+- Node 22.18+ (the token script runs TypeScript natively, with no dependencies) and pnpm for new projects (existing projects keep their package manager).
 - A Vite-based project: Storybook's Vitest addon does not work with Webpack.
 - Playwright's Chromium for the story tests (the Storybook installer downloads it).

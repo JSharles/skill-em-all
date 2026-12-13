@@ -4,12 +4,12 @@ These rules apply to every change to the UI of this project. They are installed 
 
 ## How the system is built
 
-- **Tokens are the only source of values.** Colors, sizes, spacing, radii, fonts, durations and easings come from `tokens/design.tokens.json` (W3C Design Tokens format). `src/styles/tokens.css` is generated from it with `npm run tokens:build`; never edit the CSS by hand. No hardcoded color, `px` size or duration in components.
+- **Tokens are the only source of values.** Colors, sizes, spacing, radii, fonts, durations and easings come from `tokens/design.tokens.json` (W3C Design Tokens format). `src/styles/tokens.css` is generated from it with `pnpm tokens:build`; never edit the CSS by hand. No hardcoded color, `px` size or duration in components.
 - **Components read semantic tokens** (`--color-primary`, `--color-muted-foreground`, `--color-border`…), never palette steps (`--color-brand-600`). Every fill has a matching `-foreground` for the text and icons on it.
 - **Stack:** React + TypeScript + Vite, styles in CSS Modules, behavior from React Aria Components (keyboard, focus, ARIA). Do not hand-write ARIA behavior that React Aria provides.
 - **One folder per component** in `src/components/<Name>/`: `<Name>.tsx`, `<Name>.module.css`, `<Name>.stories.tsx`. Components take props and render; they fetch no data and hold no business logic. They accept `className` and forward other props and `ref`.
 - **Stories are the tests.** One story per state that matters (each variant and size, disabled, pending/loading, error, empty, long text). Interactions are tested in `play` functions with role and label queries (`getByRole`, `getByLabelText`). Storybook's a11y check runs on every story with `a11y.test: "error"`; `"todo"` only as a named, commented exception.
-- **Contrast is checked by script:** after any token change run `npm run tokens:check`; it must pass in light and dark.
+- **Contrast is checked by script:** after any token change run `pnpm tokens:check`; it must pass in light and dark.
 
 ## Accessibility
 

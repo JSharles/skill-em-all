@@ -23,7 +23,7 @@ Definition of done for a component of the design system, then the patterns to bu
 - [ ] Movement and zoom replaced by a fade under `prefers-reduced-motion: reduce`.
 - [ ] Text containers have no fixed height; long and translated text wraps or truncates on purpose.
 - [ ] A story for every state that matters, `play` tests for every interaction, keyboard included (see `stories-and-tests.md`).
-- [ ] `npm run test:stories` green with the a11y check at `"error"`; type check green.
+- [ ] `pnpm test:stories` green with the a11y check at `"error"`; type check green.
 
 ## 2. Pick the React Aria base
 

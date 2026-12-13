@@ -65,11 +65,11 @@ Run the checks in `references/stack-setup.md` section 7 (token check, type check
 
 ### 8. Report
 
-Tell the user, briefly: the inputs used, the primary color kept and any step the script moved, the files created or replaced, how to run Storybook (`npm run storybook`) and the tests (`npm run test:stories`), and that new components go through `design-system-component`. Don't commit unless asked.
+Tell the user, briefly: the inputs used, the primary color kept and any step the script moved, the files created or replaced, how to run Storybook (`pnpm storybook`) and the tests (`pnpm test:stories`), and that new components go through `design-system-component`. Don't commit unless asked.
 
 ## Change the theme of an existing design system
 
-When the project already has `tokens/design.tokens.json` (from this skill) and the user wants another brand color, font, radius or semantic color: read `references/tokens-and-theming.md` ("Changing things later"), make the change, then `npm run tokens:build` and `npm run tokens:check`, and run the story tests, since a color change can break an accessibility check. Show the diff of the token file.
+When the project already has `tokens/design.tokens.json` (from this skill) and the user wants another brand color, font, radius or semantic color: read `references/tokens-and-theming.md` ("Changing things later"), make the change, then `pnpm tokens:build` and `pnpm tokens:check`, and run the story tests, since a color change can break an accessibility check. Show the diff of the token file.
 
 ## Update the rules of a project
 
