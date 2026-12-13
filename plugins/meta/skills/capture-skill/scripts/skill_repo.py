@@ -88,7 +88,7 @@ def worktree(args) -> Path:
 
 def default_branch(repo: Path) -> str:
     out = run(["git", "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"], repo, check=False)
-    return out.rsplit("/", 1)[-1] if out else "main"
+    return out.removeprefix("refs/remotes/origin/") if out else "main"
 
 
 def read_frontmatter(skill_md: Path) -> dict:
@@ -177,12 +177,20 @@ def cmd_new_domain(args) -> None:
         "repository": "https://github.com/JSharles/skill-em-all",
     }
     (pdir / ".claude-plugin" / "plugin.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (pdir / "README.md").write_text(
+        f"# {domain}\n\n{args.description}\n\n"
+        "TODO: say which kind of project this domain fits.\n\n"
+        f"## Install\n\n```bash\nclaude plugin marketplace add JSharles/skill-em-all   # once per machine\n"
+        f"claude plugin install {domain}@skill-em-all\n```\n\n"
+        "## Skills\n\n| Skill | What it does |\n| --- | --- |\n",
+        encoding="utf-8",
+    )
     mp_path = wt / ".claude-plugin" / "marketplace.json"
     mp = json.loads(mp_path.read_text(encoding="utf-8"))
     mp["plugins"].append({"name": domain, "source": f"./plugins/{domain}", "description": args.description})
     mp["plugins"].sort(key=lambda e: e["name"])
     mp_path.write_text(json.dumps(mp, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"created plugins/{domain} (v0.1.0) and its marketplace entry")
+    print(f"created plugins/{domain} (v0.1.0), its README.md and its marketplace entry")
 
 
 def cmd_bump(args) -> None:

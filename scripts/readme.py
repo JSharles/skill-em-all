@@ -42,7 +42,7 @@ def render(root: Path) -> str:
         name = entry["name"]
         pdir = root / "plugins" / name
         pj = json.loads((pdir / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-        lines.append(f"### `{name}` (v{pj.get('version', '?')})")
+        lines.append(f"### [`{name}`](plugins/{name}/README.md) (v{pj.get('version', '?')})")
         lines.append("")
         lines.append(entry.get("description") or pj.get("description", ""))
         lines.append("")
@@ -54,7 +54,7 @@ def render(root: Path) -> str:
         for skill in sorted(p for p in skills_dir.iterdir() if p.is_dir()) if skills_dir.is_dir() else []:
             text = (skill / "SKILL.md").read_text(encoding="utf-8")
             fm = yaml.safe_load(text.split("\n---", 1)[0][3:]) or {}
-            path = f"plugins/{name}/skills/{skill.name}/SKILL.md"
+            path = f"plugins/{name}/skills/{skill.name}/README.md"
             lines.append(f"| [`{skill.name}`]({path}) | {_first_sentence(str(fm.get('description', '')))} |")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"

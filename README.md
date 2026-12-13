@@ -37,7 +37,7 @@ npx skills add JSharles/skill-em-all --skill capture-skill -g -a cursor
 ## Domains and skills
 
 <!-- skills:start -->
-### `meta` (v0.1.0)
+### [`meta`](plugins/meta/README.md) (v0.1.0)
 
 Skills for growing this collection: turn a procedure from any conversation into a new skill and open a PR.
 
@@ -45,12 +45,12 @@ Install: `/plugin install meta@skill-em-all`
 
 | Skill | What it does |
 | --- | --- |
-| [`capture-skill`](plugins/meta/skills/capture-skill/SKILL.md) | Turn a procedure done in the current conversation into a reusable skill in the skill-em-all collection, then open a pull request for it. |
+| [`capture-skill`](plugins/meta/skills/capture-skill/README.md) | Turn a procedure done in the current conversation into a reusable skill in the skill-em-all collection, then open a pull request for it. |
 <!-- skills:end -->
 
 ## Contributing
 
-Rules for adding or changing a skill live in [CLAUDE.md](CLAUDE.md). In short: always go through `skill-creator`, bump the plugin version, then run:
+Rules for adding or changing a skill live in [CLAUDE.md](CLAUDE.md). In short: always go through `skill-creator`, document the skill (its own `README.md` plus a row in the domain's `README.md`), bump the plugin version, then run:
 
 ```bash
 uv run scripts/readme.py     # regenerate the table above

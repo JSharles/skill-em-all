@@ -63,6 +63,7 @@ Run skill-creator's loop with the skill directory set to `<worktree>/plugins/<do
 - deterministic or repetitive steps become scripts in `scripts/` (Python via `uv run` with PEP 723 inline dependencies, or Node with a one-command install), each with `--help` and readable errors;
 - secrets come from environment variables listed in the SKILL.md;
 - long details go to `references/`, keeping SKILL.md lean;
+- documentation is part of the skill: write `README.md` in the skill folder for humans (what it does, example phrasings that trigger it, steps, requirements and environment variables, files), and add a row for the skill in `plugins/<domain>/README.md` (for a new domain, `new-domain` creates that file: fill in its purpose);
 - generalize: the skill must work in other projects, not just replay this conversation.
 
 skill-creator's test workspace (`<skill-name>-workspace/`) is gitignored, so it won't end up in the PR.
@@ -75,7 +76,7 @@ skill_repo --worktree <path> bump <domain> minor   # new skill or capability
 skill_repo --worktree <path> check                 # regenerates README table + runs CI checks
 ```
 
-A brand-new domain starts at `0.1.0` and needs no bump. Fix anything `check` reports before going on.
+A brand-new domain starts at `0.1.0` and needs no bump. Fix anything `check` reports before going on; it fails when a README is missing or the domain README doesn't mention the skill.
 
 ### 6. Confirm, then publish
 

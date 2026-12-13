@@ -14,6 +14,8 @@ Checks:
     non-empty `description` and a `name` equal to the folder name;
   - domain and skill names are kebab-case;
   - every plugin directory is listed in marketplace.json;
+  - every domain has a README.md that mentions each of its skills, and every
+    skill has its own README.md (user-facing documentation);
   - the skills table in README.md is up to date (see scripts/readme.py).
 
 Usage:
@@ -109,12 +111,22 @@ def validate(root: Path) -> list[str]:
         if domain.name not in listed:
             errors.append(f"plugins/{domain.name}: not listed in marketplace.json")
         skills_dir = domain / "skills"
+        domain_readme = domain / "README.md"
+        domain_doc = domain_readme.read_text(encoding="utf-8") if domain_readme.is_file() else None
+        if domain_doc is None:
+            errors.append(f"plugins/{domain.name}/README.md is missing (domain documentation)")
+        elif "TODO:" in domain_doc:
+            errors.append(f"plugins/{domain.name}/README.md still contains a TODO placeholder")
         if not skills_dir.is_dir():
             continue
         for skill in sorted(p for p in skills_dir.iterdir() if p.is_dir()):
             where = rel(skill)
             if not KEBAB.match(skill.name):
                 errors.append(f"{where}: folder name must be kebab-case")
+            if not (skill / "README.md").is_file():
+                errors.append(f"{where}/README.md is missing (skill documentation)")
+            if domain_doc is not None and skill.name not in domain_doc:
+                errors.append(f"plugins/{domain.name}/README.md does not mention skill {skill.name!r}")
             skill_md = skill / "SKILL.md"
             if not skill_md.is_file():
                 errors.append(f"{where}: SKILL.md is missing")
