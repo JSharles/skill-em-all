@@ -1,0 +1,85 @@
+# skill-em-all: rules for Claude Code
+
+This repo is JSharles' personal collection of agent skills (open Agent Skills format, `SKILL.md`). It is a Claude Code plugin marketplace: each domain is a plugin, and each plugin holds its skills. It must be installable on any machine, usable from any project, shareable, and usable by other agents (Cursor, Codex…) through `npx skills`.
+
+## Language
+
+Everything committed to this repo is in English: skills, every `.md` file, code comments, commit messages, branch names and PR text. No exception, including skills about French-language content. (Conversation with the owner can stay in French.)
+
+## Layout
+
+```
+skill-em-all/
+├── .claude-plugin/marketplace.json   # lists every plugin (domain)
+├── CLAUDE.md                         # this file
+├── README.md                         # overview, install, skills table (generated)
+├── scripts/                          # repo tooling (validate.py, readme.py)
+├── .github/workflows/validate.yml    # CI validation on every push / PR
+└── plugins/
+    └── <domain>/
+        ├── .claude-plugin/plugin.json
+        └── skills/
+            └── <skill-name>/
+                ├── SKILL.md
+                ├── scripts/      (optional)
+                ├── references/   (optional)
+                └── assets/       (optional)
+```
+
+## Absolute rule: always use skill-creator
+
+Use the `skill-creator` skill for every creation or change of a skill, however small. That covers the interview to pin down the use case, writing `SKILL.md` and its files, testing on sample prompts, and optimizing the `description`.
+
+If `skill-creator` is not available in the session, say so before starting. Do not replace it with an improvised method.
+
+The `description` decides whether a skill triggers. It states what the skill does and when to use it ("Use when…"), with the phrasings the owner would naturally use.
+
+## Domains
+
+There is no closed list of domains. They appear as real skills need them.
+
+- Put a new skill in the most relevant existing domain.
+- If none really fits, propose a new domain. Do not force a skill into a category that does not suit it.
+- A domain groups skills that would be enabled together on the same kind of project, because a plugin installs and enables as a whole.
+- If a domain grows too big or too mixed, propose splitting it.
+- Domain and skill names: English, kebab-case, short and explicit.
+- Do not create domains or example skills in advance.
+
+## Conventions
+
+**SKILL.md**
+- Required frontmatter: `name` (same as the folder name) and `description`.
+- Keep the body concise. Long details go in `references/`, and the skill says when to read them.
+
+**Scripts**
+- When a task is deterministic or repetitive (scraping, conversion, parsing, API calls…), write a script in `scripts/` instead of instructions the agent would re-code every time.
+- Python: run with `uv run`, dependencies declared inline at the top of the file (PEP 723), so the script runs on any machine with no prior install.
+- Node/TypeScript is fine when better suited. Dependencies must then install with one command documented in the SKILL.md.
+- Every script has a clear `--help` and readable errors.
+
+**Secrets**
+- No secrets in the repo: no API key, token, cookie or credential.
+- Scripts read secrets from environment variables. The SKILL.md lists the variables it needs.
+
+**Versions**
+- On every skill addition or change, bump `version` in the domain's `plugin.json` (semver: patch for a fix, minor for a new skill or capability, major for a behavior change). Without it, machines where the plugin is installed may keep the old cached version.
+
+**README**
+- The domains/skills table between `<!-- skills:start -->` and `<!-- skills:end -->` is generated: run `uv run scripts/readme.py`. Do not edit it by hand.
+- Keep the install commands (Claude Code and `npx skills`) up to date.
+
+## Adding a skill
+
+1. Start `skill-creator`.
+2. Pick the domain (existing or new, see "Domains").
+3. Check that no existing skill already covers the same need. If one does, propose extending it instead.
+4. For a new domain: create `plugins/<domain>/.claude-plugin/plugin.json` (version `0.1.0`) and add its entry to `.claude-plugin/marketplace.json`.
+5. Create the skill in `plugins/<domain>/skills/<name>/`.
+6. Bump the plugin version, then run `uv run scripts/readme.py` and `uv run scripts/validate.py`.
+7. Give the owner the local test command (`claude --plugin-dir ./plugins/<domain>`), then prepare the commit on a branch. Do not push without the owner's approval.
+
+## Working with the owner
+
+- The owner is a developer (React/TypeScript, Node, Go, some Python). No need to explain git or GitHub basics.
+- Give concrete steps and ready-to-use files, not generalities.
+- If a request goes against these rules or looks like a bad idea, say so clearly before acting.

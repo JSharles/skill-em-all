@@ -1,0 +1,163 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pyyaml>=6"]
+# ///
+"""Validate the skill-em-all repository.
+
+Checks:
+  - every *.json file in the repo parses;
+  - .claude-plugin/marketplace.json has name, owner and plugins, and every
+    plugin entry points to an existing ./plugins/<name> directory whose
+    plugin.json has the same name and a semver version;
+  - every plugins/<domain>/skills/<skill>/SKILL.md has YAML frontmatter with a
+    non-empty `description` and a `name` equal to the folder name;
+  - domain and skill names are kebab-case;
+  - every plugin directory is listed in marketplace.json;
+  - the skills table in README.md is up to date (see scripts/readme.py).
+
+Usage:
+  uv run scripts/validate.py [--root PATH]
+
+Exit code is 0 when everything is valid, 1 otherwise.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
+SKIP_DIRS = {".git", ".worktrees", "node_modules", ".venv", "__pycache__"}
+
+
+def read_frontmatter(path: Path) -> dict:
+    text = path.read_text(encoding="utf-8")
+    if not text.startswith("---"):
+        raise ValueError("missing YAML frontmatter (file must start with ---)")
+    parts = text.split("\n---", 1)
+    if len(parts) < 2:
+        raise ValueError("unterminated YAML frontmatter")
+    data = yaml.safe_load(parts[0][3:]) or {}
+    if not isinstance(data, dict):
+        raise ValueError("frontmatter is not a mapping")
+    return data
+
+
+def validate(root: Path) -> list[str]:
+    errors: list[str] = []
+
+    def rel(p: Path) -> str:
+        return str(p.relative_to(root))
+
+    # 1. Every JSON file parses.
+    for p in sorted(root.rglob("*.json")):
+        if SKIP_DIRS & set(p.relative_to(root).parts) or any(
+            part.endswith("-workspace") for part in p.relative_to(root).parts
+        ):
+            continue
+        try:
+            json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            errors.append(f"{rel(p)}: invalid JSON ({e})")
+
+    # 2. Marketplace.
+    mp_path = root / ".claude-plugin" / "marketplace.json"
+    if not mp_path.is_file():
+        return errors + [".claude-plugin/marketplace.json is missing"]
+    try:
+        mp = json.loads(mp_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return errors  # already reported
+    for field in ("name", "owner", "plugins"):
+        if field not in mp:
+            errors.append(f"marketplace.json: missing `{field}`")
+    listed: set[str] = set()
+    for i, entry in enumerate(mp.get("plugins", [])):
+        name = entry.get("name", "")
+        where = f"marketplace.json plugins[{i}] ({name or '?'})"
+        if not KEBAB.match(name):
+            errors.append(f"{where}: name must be kebab-case")
+        listed.add(name)
+        source = entry.get("source")
+        expected = f"./plugins/{name}"
+        if source != expected:
+            errors.append(f"{where}: source should be {expected!r}, got {source!r}")
+            continue
+        manifest = root / "plugins" / name / ".claude-plugin" / "plugin.json"
+        if not manifest.is_file():
+            errors.append(f"{where}: {rel(manifest)} is missing")
+            continue
+        try:
+            pj = json.loads(manifest.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        if pj.get("name") != name:
+            errors.append(f"{rel(manifest)}: name {pj.get('name')!r} != marketplace entry {name!r}")
+        if not SEMVER.match(str(pj.get("version", ""))):
+            errors.append(f"{rel(manifest)}: `version` must be semver (x.y.z)")
+
+    # 3. Plugins on disk vs marketplace, and skills.
+    plugins_dir = root / "plugins"
+    for domain in sorted(p for p in plugins_dir.iterdir() if p.is_dir()) if plugins_dir.is_dir() else []:
+        if domain.name not in listed:
+            errors.append(f"plugins/{domain.name}: not listed in marketplace.json")
+        skills_dir = domain / "skills"
+        if not skills_dir.is_dir():
+            continue
+        for skill in sorted(p for p in skills_dir.iterdir() if p.is_dir()):
+            where = rel(skill)
+            if not KEBAB.match(skill.name):
+                errors.append(f"{where}: folder name must be kebab-case")
+            skill_md = skill / "SKILL.md"
+            if not skill_md.is_file():
+                errors.append(f"{where}: SKILL.md is missing")
+                continue
+            try:
+                fm = read_frontmatter(skill_md)
+            except (ValueError, yaml.YAMLError) as e:
+                errors.append(f"{rel(skill_md)}: {e}")
+                continue
+            if fm.get("name") != skill.name:
+                errors.append(f"{rel(skill_md)}: name {fm.get('name')!r} must equal folder name {skill.name!r}")
+            desc = fm.get("description")
+            if not isinstance(desc, str) or not desc.strip():
+                errors.append(f"{rel(skill_md)}: `description` is missing or empty")
+
+    # 4. README skills table is current.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import readme  # noqa: E402
+
+    try:
+        if not readme.is_up_to_date(root):
+            errors.append("README.md: skills table is out of date, run `uv run scripts/readme.py`")
+    except ValueError as e:
+        errors.append(f"README.md: {e}")
+
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent,
+                        help="repository root (default: the repo containing this script)")
+    args = parser.parse_args()
+    root = args.root.resolve()
+    errors = validate(root)
+    if errors:
+        print(f"✗ {len(errors)} problem(s) found:", file=sys.stderr)
+        for e in errors:
+            print(f"  - {e}", file=sys.stderr)
+        return 1
+    print("✓ Repository is valid")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
