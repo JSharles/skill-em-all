@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: retheme-brand-and-radius
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  In a project already set up, the token file is regenerated or edited for brand #e11d48 and radius 6px (radius md 0.375rem), tokens.css is rebuilt, the contrast check passes, and the user sees what changed. Other inputs (font) are kept.

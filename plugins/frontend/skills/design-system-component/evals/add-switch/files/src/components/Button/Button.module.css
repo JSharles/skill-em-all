@@ -1,0 +1,94 @@
+/*
+ * Button padding model (rule V2), shared by every variant and size:
+ * vertical padding in em, horizontal padding derived from it so the label looks
+ * optically centered, icons one line high. No one-off height or padding elsewhere.
+ */
+.button {
+  --py: 0.5em;
+  --px: calc(var(--py) + (1lh - 1cap) / 2);
+  --bg: var(--color-primary);
+  --fg: var(--color-primary-foreground);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--py);
+  min-block-size: var(--target-default); /* 44px target (rule A3) */
+  min-inline-size: var(--target-default);
+  padding: var(--py) var(--px);
+  border: 1px solid transparent; /* same box in every variant */
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+/* Icons: one line high, square, pulled toward the edge they sit on. */
+.button > svg {
+  flex-shrink: 0;
+  block-size: 1lh;
+  aspect-ratio: 1;
+  inline-size: auto;
+}
+.button > svg:first-child:not(:only-child) {
+  margin-inline-start: calc(var(--py) - var(--px));
+}
+.button > svg:last-child:not(:only-child) {
+  margin-inline-end: calc(var(--py) - var(--px));
+}
+.button:has(> svg:only-child) {
+  padding: var(--py);
+}
+
+/* Sizes */
+.button[data-size="sm"] {
+  --py: 0.375em;
+  font-size: var(--text-sm);
+  min-block-size: var(--target-min); /* 28px floor (rule A3) */
+  min-inline-size: var(--target-min);
+}
+.button[data-size="lg"] {
+  font-size: var(--text-lg);
+}
+
+/* Variants */
+.button[data-variant="secondary"] {
+  --bg: var(--color-secondary);
+  --fg: var(--color-secondary-foreground);
+}
+.button[data-variant="ghost"] {
+  --bg: transparent;
+  --fg: var(--color-foreground);
+}
+.button[data-variant="danger"] {
+  --bg: var(--color-danger);
+  --fg: var(--color-danger-foreground);
+}
+
+/* States, as a tint of the foreground over the fill (state layer). */
+.button[data-hovered] {
+  background: color-mix(in oklch, var(--bg), var(--fg) 8%);
+}
+.button[data-pressed] {
+  background: color-mix(in oklch, var(--bg), var(--fg) 14%);
+}
+.button[data-focus-visible] {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.button[data-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.button[data-pending] {
+  cursor: progress;
+}

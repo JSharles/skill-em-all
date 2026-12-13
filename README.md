@@ -37,6 +37,17 @@ npx skills add JSharles/skill-em-all --skill capture-skill -g -a cursor
 ## Domains and skills
 
 <!-- skills:start -->
+### [`frontend`](plugins/frontend/README.md) (v0.1.0)
+
+Skills for React web projects: set up a design system (tokens, Storybook, accessibility rules) and build its components.
+
+Install: `/plugin install frontend@skill-em-all`
+
+| Skill | What it does |
+| --- | --- |
+| [`design-system-component`](plugins/frontend/skills/design-system-component/README.md) | Add a new component to a project's design system, or modify an existing one (new variant, size, state, prop, style or behavior fix), following its rules - React Aria Components for behavior, CSS Modules reading semantic tokens only, a Storybook story per state with play-function tests and accessibility checks. |
+| [`design-system-setup`](plugins/frontend/skills/design-system-setup/README.md) | Set up a design system in a React + TypeScript + Vite project, or change its theme later. |
+
 ### [`meta`](plugins/meta/README.md) (v0.1.0)
 
 Skills for growing this collection: turn a procedure from any conversation into a new skill and open a PR.

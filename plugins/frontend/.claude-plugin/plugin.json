@@ -1,0 +1,10 @@
+{
+  "name": "frontend",
+  "version": "0.1.0",
+  "description": "Skills for React web projects: set up a design system and build its components.",
+  "author": {
+    "name": "JSharles",
+    "url": "https://github.com/JSharles"
+  },
+  "repository": "https://github.com/JSharles/skill-em-all"
+}

@@ -1,0 +1,59 @@
+/*
+ * Global base styles of the design system. Import once, after tokens.css.
+ * Every value comes from a token; see docs/design-system-rules.md.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Root size in % so the user's browser font setting is respected (rule V3).
+   From 1280px wide the root grows gently, capped at 156.25% (25px at a 16px default).
+   Tune the slope on a real large screen. */
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (min-width: 1280px) {
+  html {
+    font-size: min(calc(100% + (100vw - 1280px) * 0.0077), 156.25%);
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible focus for keyboard users only: 2px, 3:1 against the background (rule A6). */
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Keep focused elements clear of sticky headers (rule A6). Adjust to the header height. */
+html {
+  scroll-padding-block: var(--space-16);
+}
+
+/* Reduced motion (rule A10): near-instant transitions everywhere. Components that move
+   or zoom must also swap the movement for a fade under this query. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
