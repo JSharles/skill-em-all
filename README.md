@@ -1,0 +1,59 @@
+# skill-em-all
+
+A personal collection of agent skills in the open [Agent Skills](https://agentskills.io) format (`SKILL.md`). The repo is a Claude Code plugin marketplace: each domain is a plugin, and each plugin holds its skills. The skills also work with other compatible agents (Cursor, Codex…) through [`npx skills`](https://github.com/vercel-labs/skills).
+
+## Install
+
+### Claude Code
+
+Add the marketplace once per machine:
+
+```bash
+claude plugin marketplace add JSharles/skill-em-all
+```
+
+Then install the domains you want (from the shell, or with `/plugin` in a session):
+
+```bash
+claude plugin install meta@skill-em-all
+```
+
+Pull new versions later with:
+
+```bash
+claude plugin marketplace update skill-em-all
+```
+
+### Other agents (`npx skills`)
+
+```bash
+# list the skills in this repo
+npx skills add JSharles/skill-em-all --list
+
+# install one skill globally for one agent
+npx skills add JSharles/skill-em-all --skill capture-skill -g -a cursor
+```
+
+## Domains and skills
+
+<!-- skills:start -->
+### [`meta`](plugins/meta/README.md) (v0.1.0)
+
+Skills for growing this collection: turn a procedure from any conversation into a new skill and open a PR.
+
+Install: `/plugin install meta@skill-em-all`
+
+| Skill | What it does |
+| --- | --- |
+| [`capture-skill`](plugins/meta/skills/capture-skill/README.md) | Turn a procedure done in the current conversation into a reusable skill in the skill-em-all collection, then open a pull request for it. |
+<!-- skills:end -->
+
+## Contributing
+
+Rules for adding or changing a skill live in [CLAUDE.md](CLAUDE.md). In short: always go through `skill-creator`, document the skill (its own `README.md` plus a row in the domain's `README.md`), bump the plugin version, then run:
+
+```bash
+uv run scripts/readme.py     # regenerate the table above
+uv run scripts/validate.py   # same checks as CI
+claude --plugin-dir ./plugins/<domain>   # try a domain locally
+```

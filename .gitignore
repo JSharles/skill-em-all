@@ -1,0 +1,29 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Secrets: never commit them
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# skill-creator working directories (test runs, benchmarks)
+*-workspace/
+
+# capture-skill worktrees (one per skill in progress)
+.worktrees/

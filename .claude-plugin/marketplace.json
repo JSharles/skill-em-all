@@ -1,0 +1,15 @@
+{
+  "name": "skill-em-all",
+  "description": "JSharles' personal collection of agent skills, one plugin per domain.",
+  "owner": {
+    "name": "JSharles",
+    "url": "https://github.com/JSharles"
+  },
+  "plugins": [
+    {
+      "name": "meta",
+      "source": "./plugins/meta",
+      "description": "Skills for growing this collection: turn a procedure from any conversation into a new skill and open a PR."
+    }
+  ]
+}
