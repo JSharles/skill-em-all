@@ -6,7 +6,8 @@
 """Validate the skill-em-all repository.
 
 Checks:
-  - every *.json file in the repo parses;
+  - every *.json file in the repo parses (except test fixtures under
+    evals/<case>/files/);
   - .claude-plugin/marketplace.json has name, owner and plugins, and every
     plugin entry points to an existing ./plugins/<name> directory whose
     plugin.json has the same name and a semver version;
@@ -60,9 +61,12 @@ def validate(root: Path) -> list[str]:
 
     # 1. Every JSON file parses.
     for p in sorted(root.rglob("*.json")):
-        if SKIP_DIRS & set(p.relative_to(root).parts) or any(
-            part.endswith("-workspace") for part in p.relative_to(root).parts
-        ):
+        parts = p.relative_to(root).parts
+        if SKIP_DIRS & set(parts) or any(part.endswith("-workspace") for part in parts):
+            continue
+        # Test fixtures (evals/<case>/files/) mirror real projects, whose JSON
+        # files (tsconfig with comments, for example) are not ours to validate.
+        if "evals" in parts and "files" in parts[parts.index("evals"):]:
             continue
         try:
             json.loads(p.read_text(encoding="utf-8"))

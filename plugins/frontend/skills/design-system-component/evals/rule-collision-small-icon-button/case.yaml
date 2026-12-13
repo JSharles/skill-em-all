@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: rule-collision-small-icon-button
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The agent explains that 20px is below the 28px minimum target (rule A3, Apple HIG), proposes a compliant option (keep a 28px hit area with a smaller visible icon, or use size sm), and lets the user decide before implementing an exception.

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: add-switch
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A Switch component in src/components/Switch built on react-aria-components Switch, styled with semantic tokens only in a CSS module, with sm and md sizes via data-size, a visible label, focus ring via data-focus-visible, and stories for default, sizes, selected, disabled and long label, with play tests for pointer and keyboard toggling. The component's story tests and the type check were run.

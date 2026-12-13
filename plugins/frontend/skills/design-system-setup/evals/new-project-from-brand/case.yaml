@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: new-project-from-brand
+expected_outcome: |
+  A new Vite React TypeScript project acme-ui with react-aria-components, Storybook (docs, vitest, a11y addons), a W3C token file generated from #0f766e / Inter / 10px, tokens.css and base.css imported, the reference Button with its stories, docs/design-system-rules.md imported from CLAUDE.md, and passing token check, type check and story tests. No Tailwind.

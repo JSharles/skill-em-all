@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: warns-before-breaking-change
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The agent explains that onPress comes from React Aria (it handles touch, keyboard and pointer consistently, and onClick would bypass that), lists the call sites of Button with onPress, and asks for confirmation before changing anything, proposing to keep onPress.

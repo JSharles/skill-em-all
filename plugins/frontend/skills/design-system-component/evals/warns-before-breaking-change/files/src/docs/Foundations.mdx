@@ -1,0 +1,34 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { SemanticColors, Palette, TypeScale, Spacing, Radii } from "./TokenDocs";
+
+<Meta title="Foundations/Tokens" />
+
+# Design tokens
+
+Generated from `tokens/design.tokens.json`. Components use the semantic colors only, never the palette directly. Switch the theme in the toolbar to see the dark values.
+
+## Semantic colors
+
+<SemanticColors />
+
+## Palette
+
+<Palette />
+
+## Type scale
+
+Body text is `md` (17px). Nothing goes below `xs` (12px).
+
+<TypeScale />
+
+## Spacing
+
+Multiples of 4px.
+
+<Spacing />
+
+## Radius
+
+Nested corners are concentric: inner radius = outer radius − padding − border.
+
+<Radii />
