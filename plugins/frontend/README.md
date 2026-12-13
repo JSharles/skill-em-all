@@ -15,7 +15,7 @@ Other agents: `npx skills add JSharles/skill-em-all`.
 
 | Skill | What it does |
 | --- | --- |
-| [`design-system-setup`](skills/design-system-setup/README.md) | Sets up a design system in a React + Vite project from a brand color, font and radius: W3C tokens with contrast checks, CSS variables, React Aria, Storybook with story tests and a11y checks, a reference Button and the project's UI rules. Also changes the theme later. |
+| [`design-system-setup`](skills/design-system-setup/README.md) | Sets up a design system in a React + Vite project from a brand color, font and radius: W3C tokens with contrast checks, CSS variables, React Aria, Storybook with story tests and a11y checks, a reference Button, a base kit of components you pick, and the project's UI rules. Also changes the theme later. |
 | [`design-system-component`](skills/design-system-component/README.md) | Adds or modifies a component of that design system: React Aria base, CSS Module on semantic tokens, a story per state with `play` tests, green accessibility checks. |
 
 ## Shared choices

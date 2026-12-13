@@ -1,11 +1,11 @@
 ---
 name: design-system-setup
-description: Set up a design system in a React + TypeScript + Vite project, or change its theme later. Generates W3C design tokens from a brand color, font and corner radius (with WCAG contrast checks in light and dark), CSS custom properties, CSS Modules base styles, React Aria Components, Storybook with stories run as Vitest tests and accessibility checks, a reference Button, and the project's UI rules file for CLAUDE.md. Use when the user wants to create, initialize, bootstrap or scaffold a design system, a UI kit, a component library or design tokens; set up Storybook for components; or change the brand color, palette, font, radius, dark mode or theme of an existing design system, even if they don't say "design system".
+description: Set up a design system in a React + TypeScript + Vite project, or change its theme later. Generates W3C design tokens from a brand color, font and corner radius (with WCAG contrast checks in light and dark), CSS custom properties, CSS Modules base styles, React Aria Components, Storybook with stories run as Vitest tests and accessibility checks, a reference Button, an optional base kit of components (text field, checkbox, select, dialog...), and the project's UI rules file for CLAUDE.md. Use when the user wants to create, initialize, bootstrap or scaffold a design system, a UI kit, a component library or design tokens; set up Storybook for components; or change the brand color, palette, font, radius, dark mode or theme of an existing design system, even if they don't say "design system".
 ---
 
 # design-system-setup
 
-Install a design system in a project, or retheme one this skill installed. The result: tokens in a W3C JSON file, generated CSS variables, base styles, Storybook whose stories are tests with accessibility checks, a reference `Button`, and a rules file every later session follows. Adding or changing components afterwards is the job of the `design-system-component` skill.
+Install a design system in a project, or retheme one this skill installed. The result: tokens in a W3C JSON file, generated CSS variables, base styles, Storybook whose stories are tests with accessibility checks, a reference `Button`, the base components the user picks, and a rules file every later session follows. Adding or changing components afterwards is the job of the `design-system-component` skill.
 
 The choices behind it (stack, thresholds, rules) were made by the owner of this skill; apply them, don't renegotiate them. If the project cannot follow them (Webpack, Tailwind already everywhere), say so and ask before going on.
 
@@ -25,7 +25,8 @@ Ask for what you don't have, offering a default for each:
 - **brand color** (hex or `oklch(...)`), required;
 - **font family** (default `system-ui`);
 - **base corner radius** (default `0.75rem` = 12px);
-- for a new project, its name and folder.
+- for a new project, its name and folder;
+- **the base kit**: which components to create after the `Button`. Show the list from `references/base-kit.md` with its default selection ticked.
 
 Then show the plan in a few lines (what gets installed, which files are created or replaced) and wait for the user's go-ahead. The owner wants to approve changes to their project before they happen.
 
@@ -59,13 +60,17 @@ Copy `assets/design-system-rules.md` to `docs/design-system-rules.md`. Then link
 
 The rules live in their own file so this skill can update them later without touching the rest of `CLAUDE.md`.
 
-### 7. Verify
+### 7. Build the base kit
+
+With the rules in place (the component skill reads them), for each component the user picked, follow the `design-system-component` skill (add a component), one at a time, running its story tests before the next. `references/base-kit.md` lists the React Aria base and the stories expected for each. The API was approved with the plan, so don't stop to re-approve each component. If `design-system-component` is not available in the session, tell the user and skip this step rather than improvising the components.
+
+### 8. Verify
 
 Run the checks in `references/stack-setup.md` section 7 (token check, type check, story tests, Storybook build) and fix failures before reporting. Don't weaken a check to make it pass.
 
-### 8. Report
+### 9. Report
 
-Tell the user, briefly: the inputs used, the primary color kept and any step the script moved, the files created or replaced, how to run Storybook (`pnpm storybook`) and the tests (`pnpm test:stories`), and that new components go through `design-system-component`. Don't commit unless asked.
+Tell the user, briefly: the inputs used, the primary color kept and any step the script moved, the files created or replaced, the base kit (component, stories, tests passing), how to run Storybook (`pnpm storybook`) and the tests (`pnpm test:stories`), and that new components go through `design-system-component`. Don't commit unless asked.
 
 ## Change the theme of an existing design system
 
