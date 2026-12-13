@@ -6,6 +6,8 @@ This repo is JSharles' personal collection of agent skills (open Agent Skills fo
 
 Everything committed to this repo is in English: skills, every `.md` file, code comments, commit messages, branch names and PR text. No exception, including skills about French-language content. (Conversation with the owner can stay in French.)
 
+Only exception: test prompts under a skill's `evals/` that simulate the owner talking (who may write in French or English) can be in French, so tests cover both languages. Everything the skill produces must still be in English.
+
 ## Layout
 
 ```
