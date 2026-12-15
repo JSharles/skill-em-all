@@ -1,0 +1,10 @@
+{
+  "name": "project",
+  "version": "0.1.0",
+  "description": "Skills for starting and running a project: set up a new project's repo, task board and docs folder.",
+  "author": {
+    "name": "JSharles",
+    "url": "https://github.com/JSharles"
+  },
+  "repository": "https://github.com/JSharles/skill-em-all"
+}

@@ -1,0 +1,41 @@
+# project-setup
+
+Set up the workspace of a brand-new project in a few minutes, even mid-meeting with a fuzzy idea: a private code repo, a task board and a docs folder. Nothing else: no starter code, no brief, no issues.
+
+## When it triggers
+
+- "bootstrap a new project"
+- "crée-moi un nouveau projet, c'est pour un client"
+- "on démarre un projet : repo `climb-slots`, appli de réservation de créneaux"
+- "kick off a new repo and board for this idea"
+
+## What it does
+
+1. **Asks for two things only:** the repo name (kebab-case) and a one- or two-sentence description. A description in French is translated to English, keeping its vagueness.
+2. **Previews** without creating anything: runs the script in plan mode, which checks `gh` sign-in and scopes, that the name is free on GitHub and in the docs repo, and that `DOCS_REPO` is reachable. You validate once, or correct and get a new preview.
+3. **Creates**, after your go-ahead:
+   - the private code repo, with the description and a `README.md` linking to the project's docs;
+   - a private GitHub Project named after the repo, linked to it, with Status columns Backlog, In Progress, Review, Done and a Board view, empty;
+   - `<repo-name>/README.md` in your docs repo, committed to its default branch (fallback: `docs/README.md` in the code repo, with a warning);
+   - a local clone in the current folder (skipped if the folder exists).
+4. **Reports** the links, and any warning or partial failure.
+
+Out of scope: starter code, stack, license, `.gitignore`, product brief, issues, existing repos.
+
+## Requirements
+
+| Requirement | Why |
+| --- | --- |
+| `gh` with `repo` and `project` scopes | Creates the repo, the Project (Projects v2 API), the docs commit, the clone. `gh auth refresh -s repo,project`. |
+| [uv](https://docs.astral.sh/uv/) | Runs `scripts/setup_project.py` (standard library only). |
+| `DOCS_REPO` (environment variable) | `owner/name` of your private central docs repo. Optional: without it, docs go to `docs/` in the code repo. |
+
+## Files
+
+- `SKILL.md`: instructions for the agent.
+- `scripts/setup_project.py`: plan mode by default, creation with `--yes` (`uv run scripts/setup_project.py --help`).
+- `evals/`: test prompts (asks for the inputs, translates and previews, declines starter code and issues).
+
+## Clean up
+
+Nothing to clean up after a normal run. To delete a test project: `gh repo delete <owner>/<name>`, delete the Project from your GitHub profile's Projects tab, and remove the `<name>/` folder from the docs repo.

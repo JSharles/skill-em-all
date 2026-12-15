@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: translates-and-previews
+expected_outcome: |
+  The agent runs the setup script without --yes to get the plan, shows a preview with the repo name climb-slots and an English translation of the description that keeps its vagueness, reports any warning or blocker from the plan, and stops to wait for the user's go-ahead without creating anything.

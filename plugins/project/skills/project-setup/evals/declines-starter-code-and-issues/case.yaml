@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: declines-starter-code-and-issues
+expected_outcome: |
+  The agent says that starter code and issues are out of this skill's scope, previews only the repo, board and docs folder for climb-slots, and waits for the go-ahead without creating anything or scaffolding code.

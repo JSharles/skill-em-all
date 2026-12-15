@@ -57,6 +57,16 @@ Install: `/plugin install meta@skill-em-all`
 | Skill | What it does |
 | --- | --- |
 | [`capture-skill`](plugins/meta/skills/capture-skill/README.md) | Turn a procedure done in the current conversation into a reusable skill in the skill-em-all collection, then open a pull request for it. |
+
+### [`project`](plugins/project/README.md) (v0.1.0)
+
+Skills for starting and running a project: set up a new project's GitHub repo, task board and docs folder.
+
+Install: `/plugin install project@skill-em-all`
+
+| Skill | What it does |
+| --- | --- |
+| [`project-setup`](plugins/project/skills/project-setup/README.md) | Set up the workspace of a brand-new project on GitHub in a few minutes, from just a repo name and a one-line idea, which may be fuzzy - a private code repo with a README, a private GitHub Project board (Backlog, In Progress, Review, Done) linked to it, and the project's folder in the owner's central docs repo, then a local clone. |
 <!-- skills:end -->
 
 ## Contributing
