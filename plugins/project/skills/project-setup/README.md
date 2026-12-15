@@ -20,6 +20,19 @@ Set up the workspace of a brand-new project in a few minutes, even mid-meeting w
    - a local clone in the current folder (skipped if the folder exists).
 4. **Reports** the links, and any warning or partial failure.
 
+### When GitHub access is missing
+
+The preview checks access before anything is created and stops with the fix to run:
+
+| Situation | What you see |
+| --- | --- |
+| `gh` not installed | Blocked: install it, then `gh auth login`. |
+| No GitHub account signed in, or invalid token | Blocked: `gh auth login -s repo,project`. |
+| Token without the `repo` or `project` scope | Blocked: `gh auth refresh -s repo,project`. |
+| Fine-grained or app token (permissions can't be checked) | Warning in the preview: creation may be refused. |
+| GitHub refuses a step during creation (organization policy, token limits) | Failed: the error, a hint, and the list of what was created before the failure. |
+| The agent itself is not allowed to run commands or reach GitHub | The agent says so and that nothing was created; it does not work around it. |
+
 Out of scope: starter code, stack, license, `.gitignore`, product brief, issues, existing repos.
 
 ## Requirements

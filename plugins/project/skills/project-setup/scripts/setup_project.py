@@ -100,11 +100,21 @@ def preflight(name: str, docs_repo: str | None, dest: Path) -> dict:
     try:
         s["owner"] = gh("api", "user", "--jq", ".login").strip()
     except GhError as e:
-        s["blockers"].append(f"gh is not usable or not signed in: {e}")
+        if "not installed" in str(e):
+            s["blockers"].append(f"{e}: install it, then run `gh auth login`")
+        elif "auth login" in str(e) or "401" in str(e) or "Bad credentials" in str(e):
+            s["blockers"].append("no GitHub account is signed in to gh (or its token is invalid): "
+                                 "run `gh auth login -s repo,project`")
+        else:
+            s["blockers"].append(f"cannot reach GitHub with gh: {e}")
         return s
     headers = gh("api", "-i", "user").split("\r\n\r\n")[0].lower()
     m = re.search(r"x-oauth-scopes:([^\n]*)", headers)
-    if m:  # classic tokens only; fine-grained tokens do not report scopes
+    if not m:  # fine-grained tokens and GitHub App tokens do not report scopes
+        s["warnings"].append(
+            "cannot check this token's permissions (fine-grained or app token): creating the repo or "
+            "the Project may be refused; a classic token from `gh auth login -s repo,project` is checked")
+    else:
         scopes = {x.strip() for x in m.group(1).split(",")}
         missing = [x for x in ("repo", "project") if x not in scopes]
         if missing:
@@ -133,6 +143,10 @@ def preflight(name: str, docs_repo: str | None, dest: Path) -> dict:
 
 
 def print_plan(name: str, desc: str, docs_repo: str | None, dest: Path, s: dict) -> None:
+    if "owner" not in s:  # gh unusable: a plan would be meaningless
+        for b in s["blockers"]:
+            print(f"BLOCKED  {b}")
+        return
     owner = s.get("owner", "<owner>")
     print("PLAN")
     print(f"  Code repo      {owner}/{name} (private)")
@@ -150,10 +164,10 @@ def print_plan(name: str, desc: str, docs_repo: str | None, dest: Path, s: dict)
         print(f"BLOCKED  {b}")
 
 
-def create(name: str, desc: str, docs_repo: str | None, dest: Path, s: dict) -> dict:
+def create(name: str, desc: str, docs_repo: str | None, dest: Path, s: dict, done: dict) -> dict:
+    """Create everything; `done` records each step as it succeeds, for partial-failure reports."""
     owner = s["owner"]
     repo = f"{owner}/{name}"
-    done: dict = {}
 
     gh("repo", "create", name, "--private", "--description", desc)
     done["repo"] = f"https://github.com/{repo}"
@@ -253,10 +267,18 @@ def main() -> int:
         return 0
     done: dict = {}
     try:
-        done = create(a.name, desc, a.docs_repo, dest, s)
+        create(a.name, desc, a.docs_repo, dest, s, done)
     except GhError as e:
         print(f"\nFAILED  {e}")
-        print("Created before the failure:", json.dumps(done) if done else "see GitHub")
+        if "403" in str(e) or "Resource not accessible" in str(e) or "permission" in str(e).lower():
+            print("HINT    the gh token is not allowed to do this step (scope, fine-grained token or "
+                  "organization policy): `gh auth login -s repo,project` with a classic token fixes it")
+        created = {k: v for k, v in done.items() if k != "warnings"}
+        print("CREATED BEFORE THE FAILURE")
+        for k, v in created.items():
+            print(f"  {k:<6} {v}")
+        if not created:
+            print("  nothing")
         return 1
     print("\nCREATED")
     for k in ("repo", "board", "docs", "clone"):

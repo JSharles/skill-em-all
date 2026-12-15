@@ -34,7 +34,11 @@ uv run <skill-dir>/scripts/setup_project.py --name <repo-name> --description "<E
 
 Show the user the plan: repo name, English description (with the original if you translated it), what will be created, and every `WARNING`. Then wait for their go-ahead. Nothing may be created before it: an aborted setup must leave no trace. If they correct the name or the description, run the preview again with the new values.
 
-If the plan says `BLOCKED`, tell the user what blocks and the fix the script gives (for example `gh auth refresh -s project`), and stop there.
+If the plan says `BLOCKED`, tell the user what blocks and the exact fix the script gives, and stop there. The common blockers are access problems: `gh` not installed, no GitHub account signed in, or a token without the `repo` and `project` scopes. The user cannot see the script's output, so spell it out: nothing was created, here is the command to run, then ask me again.
+
+A `WARNING` that the token's permissions cannot be checked (fine-grained or app tokens) means creation may still be refused by GitHub. Say so in the preview, so the user can switch to `gh auth login -s repo,project` before validating.
+
+If your own environment refuses to run the script (a permission prompt the user declined, a sandbox, no network access to GitHub), do not work around it with other commands: tell the user that this agent is not allowed to create repos here, that nothing was created, and what it would need (running `gh` with network access to github.com).
 
 If `DOCS_REPO` is unset or the docs repo is not reachable, say so in the preview: the docs README will go to `docs/README.md` in the code repo instead, and setup continues. Never create the docs repo: the owner creates it once, on purpose.
 
@@ -50,4 +54,4 @@ The script creates, in order: the private code repo with a README linking to the
 
 ## 4. Report
 
-Give the links the script printed under `CREATED` (repo, board, docs, clone path) and pass on every `WARNING`. If it printed `FAILED`, say what was created before the failure and what was not, so the user can finish or clean up by hand; do not retry blindly, since a second run would stop on the now-existing repo.
+Give the links the script printed under `CREATED` (repo, board, docs, clone path) and pass on every `WARNING`. If it printed `FAILED`, pass on the error and any `HINT` (usually a permission GitHub refused, such as an organization policy or a token that may create repos but not Projects), list what was created before the failure and what was not, so the user can finish or clean up by hand. Do not retry blindly: a second run would stop on the now-existing repo.
