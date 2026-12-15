@@ -40,7 +40,12 @@ A `WARNING` that the token's permissions cannot be checked (fine-grained or app 
 
 If your own environment refuses to run the script (a permission prompt the user declined, a sandbox, no network access to GitHub), do not work around it with other commands: tell the user that this agent is not allowed to create repos here, that nothing was created, and what it would need (running `gh` with network access to github.com).
 
-If `DOCS_REPO` is unset or the docs repo is not reachable, say so in the preview: the docs README will go to `docs/README.md` in the code repo instead, and setup continues. Never create the docs repo: the owner creates it once, on purpose.
+If `DOCS_REPO` is unset, the user may not know what the docs repo is. Explain it in two lines in the preview: one private repo that holds the technical and product docs of all their projects, one folder per project, so code repos link to it instead of duplicating docs. Then let them choose:
+
+- **Create it now:** ask for its name (the script's default is `docs`), and run the preview again with `--create-docs-repo <name>`. It is created, private, in the same validated run, and the script prints the `export DOCS_REPO=...` line; tell the user to add it to their shell profile so the next projects use it.
+- **Decline:** the docs README goes to `docs/README.md` in the code repo, and setup continues. Mention they can create the docs repo later.
+
+Only create the docs repo when the user picks it explicitly: it becomes the home of all their future docs, so it is their decision, not a side effect. If `DOCS_REPO` is set but not reachable, do not offer to create it (it is probably a typo or an access problem): say so and use the fallback.
 
 ## 3. Create
 

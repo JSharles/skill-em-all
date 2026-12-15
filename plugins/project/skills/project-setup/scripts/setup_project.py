@@ -22,6 +22,9 @@ scopes (`gh auth refresh -s project`).
 Environment:
   DOCS_REPO   owner/name of the private central docs repo (or --docs-repo).
 
+Without a docs repo, --create-docs-repo NAME creates it (private, with a README
+explaining its purpose) in the same run; otherwise docs fall back to the code repo.
+
 Exit codes: 0 success, 1 failure while creating, 2 blocked before creating.
 """
 
@@ -35,6 +38,18 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+# Provisional default: the owner has not named his docs system yet.
+DEFAULT_DOCS_REPO_NAME = "docs"
+DOCS_REPO_DESCRIPTION = "Central technical and product documentation of all my projects, one folder per project."
+DOCS_REPO_README = """# Documentation
+
+Central technical and product documentation of all my projects. Private.
+
+- One folder per project, named after the project's code repo, created by the `project-setup` skill.
+- Code repos link here and never duplicate their docs.
+- Each project folder starts with a `README.md`; later steps add the other documents.
+"""
 
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 STATUS_OPTIONS = [
@@ -92,9 +107,9 @@ def put_file(repo: str, path: str, content: str, message: str, branch: str | Non
     gh(*args)
 
 
-def preflight(name: str, docs_repo: str | None, dest: Path) -> dict:
+def preflight(name: str, docs_repo: str | None, dest: Path, new_docs: str | None = None) -> dict:
     """Check everything; return a state dict with blockers and warnings."""
-    s: dict = {"blockers": [], "warnings": [], "docs_ok": False, "clone": True}
+    s: dict = {"blockers": [], "warnings": [], "docs_ok": False, "clone": True, "new_docs": None}
     if not KEBAB.match(name):
         s["blockers"].append(f"repo name '{name}' is not kebab-case (e.g. my-project)")
     try:
@@ -122,8 +137,19 @@ def preflight(name: str, docs_repo: str | None, dest: Path) -> dict:
                 f"gh token lacks the {', '.join(missing)} scope(s): run `gh auth refresh -s {','.join(missing)}`")
     if not s["blockers"] and exists(f"repos/{s['owner']}/{name}"):
         s["blockers"].append(f"repo {s['owner']}/{name} already exists: pick another name")
-    if not docs_repo:
-        s["warnings"].append("DOCS_REPO is not set: docs will go to docs/README.md in the code repo")
+    if new_docs and not docs_repo:
+        if not KEBAB.match(new_docs):
+            s["blockers"].append(f"docs repo name '{new_docs}' is not kebab-case")
+        elif exists(f"repos/{s['owner']}/{new_docs}"):
+            s["blockers"].append(f"repo {s['owner']}/{new_docs} already exists: set DOCS_REPO={s['owner']}/{new_docs} "
+                                 "to use it, or pick another name")
+        else:
+            s["new_docs"] = f"{s['owner']}/{new_docs}"
+            s["docs_ok"] = True
+            s["docs_branch"] = "main"
+    elif not docs_repo:
+        s["warnings"].append("DOCS_REPO is not set: docs will go to docs/README.md in the code repo "
+                             "(or re-run with --create-docs-repo NAME to create the docs repo)")
     else:
         try:
             info = gh_json("api", f"repos/{docs_repo}")
@@ -153,7 +179,11 @@ def print_plan(name: str, desc: str, docs_repo: str | None, dest: Path, s: dict)
     print(f"  Description    {desc}")
     print(f"  Board          GitHub Project '{name}' (private), linked to the repo,")
     print("                 columns Backlog / In Progress / Review / Done, empty")
-    if s["docs_ok"]:
+    if s["new_docs"]:
+        print(f"  Docs repo      {s['new_docs']} (private, NEW, README explaining its purpose)")
+        print(f"  Docs           {s['new_docs']}: {name}/README.md")
+        print(f"  Remember       export DOCS_REPO={s['new_docs']}  (add it to your shell profile)")
+    elif s["docs_ok"]:
         print(f"  Docs           {docs_repo}: {name}/README.md, committed to {s['docs_branch']}")
     else:
         print(f"  Docs           {owner}/{name}: docs/README.md (fallback)")
@@ -168,6 +198,12 @@ def create(name: str, desc: str, docs_repo: str | None, dest: Path, s: dict, don
     """Create everything; `done` records each step as it succeeds, for partial-failure reports."""
     owner = s["owner"]
     repo = f"{owner}/{name}"
+    if s["new_docs"]:
+        docs_repo = s["new_docs"]
+        gh("repo", "create", docs_repo.split("/")[1], "--private", "--description", DOCS_REPO_DESCRIPTION)
+        put_file(docs_repo, "README.md", DOCS_REPO_README, "Add README")
+        s["docs_branch"] = gh_json("api", f"repos/{docs_repo}")["default_branch"]
+        done["docs_repo"] = f"https://github.com/{docs_repo}"
 
     gh("repo", "create", name, "--private", "--description", desc)
     done["repo"] = f"https://github.com/{repo}"
@@ -248,6 +284,9 @@ def main() -> int:
     p.add_argument("--description", required=True, help="one or two sentences, in English")
     p.add_argument("--docs-repo", default=os.environ.get("DOCS_REPO"),
                    help="owner/name of the docs repo (default: $DOCS_REPO)")
+    p.add_argument("--create-docs-repo", nargs="?", const=DEFAULT_DOCS_REPO_NAME, metavar="NAME",
+                   help=f"no docs repo yet: create it with this name (default: {DEFAULT_DOCS_REPO_NAME}); "
+                        "ignored when DOCS_REPO/--docs-repo is set")
     p.add_argument("--dest", default=".", help="folder to clone into (default: current folder)")
     p.add_argument("--yes", action="store_true", help="create everything (otherwise plan only)")
     a = p.parse_args()
@@ -255,7 +294,7 @@ def main() -> int:
     dest = Path(a.dest).expanduser().resolve()
     desc = " ".join(a.description.split())
     try:
-        s = preflight(a.name, a.docs_repo, dest)
+        s = preflight(a.name, a.docs_repo, dest, a.create_docs_repo)
     except GhError as e:
         print(f"BLOCKED  {e}")
         return 2
@@ -281,9 +320,11 @@ def main() -> int:
             print("  nothing")
         return 1
     print("\nCREATED")
-    for k in ("repo", "board", "docs", "clone"):
+    for k in ("docs_repo", "repo", "board", "docs", "clone"):
         if k in done:
-            print(f"  {k:<6} {done[k]}")
+            print(f"  {k:<9} {done[k]}")
+    if s["new_docs"]:
+        print(f"\nAdd this to your shell profile: export DOCS_REPO={s['new_docs']}")
     for w in done.get("warnings", []):
         print(f"WARNING  {w}")
     return 0
