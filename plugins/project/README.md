@@ -19,7 +19,7 @@ Other agents: `npx skills add JSharles/skill-em-all`.
 
 ## Shared choices
 
-- **Docs live in one private central docs repo**, one folder per project, named in the `DOCS_REPO` environment variable. Code repos link to it and never duplicate it. Without one, `project-setup` explains it and offers to create it (or falls back to `docs/` in the code repo if you decline). Its categories are still being defined ([#21](https://github.com/JSharles/skill-em-all/issues/21)).
+- **Docs live in one private central docs repo**, one folder per project, named in the `DOCS_REPO` environment variable (`techne-vault` by default when `project-setup` creates it, any name works). Code repos link to it and never duplicate it. Without one, `project-setup` explains it and offers to create it (or falls back to `docs/` in the code repo if you decline). Its categories are still being defined ([#21](https://github.com/JSharles/skill-em-all/issues/21)).
 - Everything written to GitHub is in English.
 
 ## Requirements

@@ -48,7 +48,7 @@ Install: `/plugin install frontend@skill-em-all`
 | [`design-system-component`](plugins/frontend/skills/design-system-component/README.md) | Add a new component to a project's design system, or modify an existing one (new variant, size, state, prop, style or behavior fix), following its rules - React Aria Components for behavior, CSS Modules reading semantic tokens only, a Storybook story per state with play-function tests and accessibility checks. |
 | [`design-system-setup`](plugins/frontend/skills/design-system-setup/README.md) | Set up a design system in a React + TypeScript + Vite project, or change its theme later. |
 
-### [`project`](plugins/project/README.md) (v0.1.0)
+### [`project`](plugins/project/README.md) (v0.1.1)
 
 Skills for starting and running a project: set up a new project's GitHub repo, task board and docs folder.
 

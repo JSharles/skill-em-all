@@ -17,7 +17,7 @@ Set up the workspace of a brand-new project in a few minutes, even mid-meeting w
    - the private code repo, with the description and a `README.md` linking to the project's docs;
    - a private GitHub Project named after the repo, linked to it, with Status columns Backlog, In Progress, Review, Done and a Board view, empty;
    - `<repo-name>/README.md` in your docs repo, committed to its default branch;
-   - with no docs repo yet: the skill explains what it is for and lets you choose. Either it creates it now (private, `docs` by default, with a README explaining its purpose, and gives you the `export DOCS_REPO=...` line), or you decline and the docs go to `docs/README.md` in the code repo;
+   - with no docs repo yet: the skill explains what it is for and lets you choose. Either it creates it now (private, `techne-vault` by default, a name you can change at that point, with a README explaining its purpose, and gives you the `export DOCS_REPO=...` line), or you decline and the docs go to `docs/README.md` in the code repo;
    - a local clone in the current folder (skipped if the folder exists).
 4. **Reports** the links, and any warning or partial failure.
 
