@@ -3,27 +3,31 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-"""Set up a brand-new project on GitHub: code repo, GitHub Project board, docs folder.
+"""Set up a brand-new project on GitHub: code repo, GitHub Project board, vault folder.
 
 Without --yes, nothing is created: the script checks everything and prints the
 plan (use it for the preview). With --yes, it creates, in this order:
 
   1. the private code repo <owner>/<name>, with the description and a README
-     that links to the project's docs;
+     that links to the project's folder in the vault;
   2. a private GitHub Project titled <name>, linked to the code repo, with
      Status options Backlog, In Progress, Review, Done and a Board view;
-  3. <name>/README.md in the docs repo (DOCS_REPO), committed to its default
-     branch; if there is no usable docs repo, docs/README.md in the code repo;
+  3. the project's folder in the docs vault (DOCS_REPO), through the bundled
+     copy of vault-setup's script: `vault_setup.py init` (six folders with a
+     .gitkeep, a row with the repo and the board in the vault README's
+     Projects table), then `vault_setup.py pointer --direct` (a Documentation
+     section in the new repo's CLAUDE.md, committed straight to main);
   4. a local clone of the code repo in --dest (skipped if the folder exists).
 
+Without a vault, --create-vault NAME has vault-setup create it (private, with
+the vault README holding its rules) in the same run. Without a vault and without
+--create-vault, no docs are created anywhere: run vault-setup later.
+
 Requirements: the GitHub CLI (`gh`), signed in with the `repo` and `project`
-scopes (`gh auth refresh -s project`).
+scopes (`gh auth refresh -s project`); git; uv (runs vault_setup.py).
 
 Environment:
-  DOCS_REPO   owner/name of the private central docs repo (or --docs-repo).
-
-Without a docs repo, --create-docs-repo NAME creates it (private, with a README
-explaining its purpose) in the same run; otherwise docs fall back to the code repo.
+  DOCS_REPO   owner/name of the private docs vault (or --docs-repo).
 
 Exit codes: 0 success, 1 failure while creating, 2 blocked before creating.
 """
@@ -39,19 +43,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-# Default name of the central docs repo (the "vault"). Named after Techne, the
-# owner's studio for Product Engineers, which reads this vault. The vault holds
-# the docs of the user's own projects, not Techne's docs. Any other name works.
-DEFAULT_DOCS_REPO_NAME = "techne-vault"
-DOCS_REPO_DESCRIPTION = "Central technical and product documentation of all my projects, one folder per project."
-DOCS_REPO_README = """# Documentation
-
-Central technical and product documentation of all my projects. Private.
-
-- One folder per project, named after the project's code repo, created by the `project-setup` skill.
-- Code repos link here and never duplicate their docs.
-- Each project folder starts with a `README.md`; later steps add the other documents.
-"""
+# Default name of the docs vault. Named after Techne, the owner's studio for
+# Product Engineers, which reads this vault. The vault holds the docs of the
+# user's own projects, not Techne's docs. Any other name works.
+DEFAULT_VAULT_NAME = "techne-vault"
+# Copy of vault-setup's script, kept in sync from plugins/skill-em-all-project/shared/vault/.
+# Each skill carries its own copy because `npx skills` installs skills one by one.
+VAULT_SETUP = Path(__file__).resolve().parent / "vault_setup.py"
+VAULT_FOLDERS = "product, architecture, decisions, guides, brand, metrics"
 
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 STATUS_OPTIONS = [
@@ -112,6 +111,8 @@ def put_file(repo: str, path: str, content: str, message: str, branch: str | Non
 def preflight(name: str, docs_repo: str | None, dest: Path, new_docs: str | None = None) -> dict:
     """Check everything; return a state dict with blockers and warnings."""
     s: dict = {"blockers": [], "warnings": [], "docs_ok": False, "clone": True, "new_docs": None}
+    if not VAULT_SETUP.exists():
+        s["blockers"].append(f"{VAULT_SETUP} is missing: reinstall the skill")
     if not KEBAB.match(name):
         s["blockers"].append(f"repo name '{name}' is not kebab-case (e.g. my-project)")
     try:
@@ -141,7 +142,7 @@ def preflight(name: str, docs_repo: str | None, dest: Path, new_docs: str | None
         s["blockers"].append(f"repo {s['owner']}/{name} already exists: pick another name")
     if new_docs and not docs_repo:
         if not KEBAB.match(new_docs):
-            s["blockers"].append(f"docs repo name '{new_docs}' is not kebab-case")
+            s["blockers"].append(f"vault name '{new_docs}' is not kebab-case")
         elif exists(f"repos/{s['owner']}/{new_docs}"):
             s["blockers"].append(f"repo {s['owner']}/{new_docs} already exists: set DOCS_REPO={s['owner']}/{new_docs} "
                                  "to use it, or pick another name")
@@ -150,20 +151,22 @@ def preflight(name: str, docs_repo: str | None, dest: Path, new_docs: str | None
             s["docs_ok"] = True
             s["docs_branch"] = "main"
     elif not docs_repo:
-        s["warnings"].append("DOCS_REPO is not set: docs will go to docs/README.md in the code repo "
-                             "(or re-run with --create-docs-repo NAME to create the docs repo)")
+        s["warnings"].append("DOCS_REPO is not set: no docs folder will be created (re-run with "
+                             "--create-vault NAME to create the vault, or run vault-setup later)")
     else:
         try:
             info = gh_json("api", f"repos/{docs_repo}")
             s["docs_branch"] = info["default_branch"]
             if not info.get("permissions", {}).get("push"):
-                s["warnings"].append(f"no write access to {docs_repo}: docs will go to the code repo")
+                s["warnings"].append(f"no write access to {docs_repo}: no docs folder will be created "
+                                     "(fix the access, then run vault-setup)")
             elif exists(f"repos/{docs_repo}/contents/{name}?ref={s['docs_branch']}"):
                 s["blockers"].append(f"{docs_repo} already has a folder '{name}': pick another name")
             else:
                 s["docs_ok"] = True
         except GhError:
-            s["warnings"].append(f"docs repo {docs_repo} not found: docs will go to docs/README.md in the code repo")
+            s["warnings"].append(f"vault {docs_repo} not found or not accessible: no docs folder will be created "
+                                 "(check DOCS_REPO, then run vault-setup)")
     if (dest / name).exists():
         s["clone"] = False
         s["warnings"].append(f"folder {dest / name} already exists: the clone will be skipped")
@@ -181,14 +184,20 @@ def print_plan(name: str, desc: str, docs_repo: str | None, dest: Path, s: dict)
     print(f"  Description    {desc}")
     print(f"  Board          GitHub Project '{name}' (private), linked to the repo,")
     print("                 columns Backlog / In Progress / Review / Done, empty")
+    vault = s["new_docs"] or docs_repo
     if s["new_docs"]:
-        print(f"  Docs repo      {s['new_docs']} (private, NEW, README explaining its purpose)")
-        print(f"  Docs           {s['new_docs']}: {name}/README.md")
-        print(f"  Remember       export DOCS_REPO={s['new_docs']}  (add it to your shell profile)")
-    elif s["docs_ok"]:
-        print(f"  Docs           {docs_repo}: {name}/README.md, committed to {s['docs_branch']}")
+        print(f"  Vault          {vault} (private, NEW, with the vault README holding its rules)")
+    if s["docs_ok"]:
+        print(f"  Vault folder   {vault}: {name}/ with six empty folders (each with a .gitkeep):")
+        print(f"                 {VAULT_FOLDERS};")
+        print(f"                 {name}'s row (code repo, board) in the README's Projects table,")
+        print(f"                 committed to {s['docs_branch']} (vault-setup init)")
+        print(f"  Pointer        {owner}/{name}: CLAUDE.md with a Documentation section pointing to the vault,")
+        print("                 committed straight to main (vault-setup pointer --direct)")
     else:
-        print(f"  Docs           {owner}/{name}: docs/README.md (fallback)")
+        print("  Vault folder   none (no usable vault)")
+    if s["new_docs"]:
+        print(f"  Remember       export DOCS_REPO={vault}  (add it to your shell profile)")
     print(f"  Clone          {dest / name}" if s["clone"] else "  Clone          skipped")
     for w in s["warnings"]:
         print(f"WARNING  {w}")
@@ -200,22 +209,14 @@ def create(name: str, desc: str, docs_repo: str | None, dest: Path, s: dict, don
     """Create everything; `done` records each step as it succeeds, for partial-failure reports."""
     owner = s["owner"]
     repo = f"{owner}/{name}"
-    if s["new_docs"]:
-        docs_repo = s["new_docs"]
-        gh("repo", "create", docs_repo.split("/")[1], "--private", "--description", DOCS_REPO_DESCRIPTION)
-        put_file(docs_repo, "README.md", DOCS_REPO_README, "Add README")
-        s["docs_branch"] = gh_json("api", f"repos/{docs_repo}")["default_branch"]
-        done["docs_repo"] = f"https://github.com/{docs_repo}"
+    vault = s["new_docs"] or docs_repo
 
     gh("repo", "create", name, "--private", "--description", desc)
     done["repo"] = f"https://github.com/{repo}"
+    readme = f"# {name}\n\n{desc}\n"
     if s["docs_ok"]:
-        docs_url = f"https://github.com/{docs_repo}/tree/{s['docs_branch']}/{name}"
-        docs_link = f"[{docs_repo}/{name}]({docs_url})"
-    else:
-        docs_url = f"https://github.com/{repo}/tree/main/docs"
-        docs_link = "[docs/](docs/README.md)"
-    readme = f"# {name}\n\n{desc}\n\n## Documentation\n\nThe project's documentation lives in {docs_link}.\n"
+        docs_url = f"https://github.com/{vault}/tree/{s['docs_branch']}/{name}"
+        readme += f"\n## Documentation\n\nThe project's documentation lives in [{vault}/{name}]({docs_url}).\n"
     put_file(repo, "README.md", readme, "Add README")
 
     ids = graphql(
@@ -236,12 +237,16 @@ def create(name: str, desc: str, docs_repo: str | None, dest: Path, s: dict, don
     except GhError as e:
         done.setdefault("warnings", []).append(f"board created but not fully configured: {e}")
 
-    docs_readme = f"# {name}\n\n{desc}\n\n- Code: https://github.com/{repo}\n- Board: {project['url']}\n"
     if s["docs_ok"]:
-        put_file(docs_repo, f"{name}/README.md", docs_readme, f"Add {name} docs", s["docs_branch"])
-    else:
-        put_file(repo, "docs/README.md", docs_readme, "Add docs README")
-    done["docs"] = docs_url
+        init = ["init", "--project", name, "--repo", repo, "--board", project["url"], "--yes"]
+        init += ["--create-vault", s["new_docs"].split("/")[1]] if s["new_docs"] else ["--vault", vault]
+        vault_setup(*init)
+        if s["new_docs"]:
+            done["vault"] = f"https://github.com/{vault}"
+        done["docs"] = docs_url
+        vault_setup("pointer", "--project", name, "--repo", repo, "--vault", vault,
+                    "--vault-branch", s["docs_branch"], "--direct", "--yes")
+        done["pointer"] = f"https://github.com/{repo}/blob/main/CLAUDE.md"
 
     if s["clone"]:
         dest.mkdir(parents=True, exist_ok=True)
@@ -251,6 +256,16 @@ def create(name: str, desc: str, docs_repo: str | None, dest: Path, s: dict, don
         else:
             done.setdefault("warnings", []).append(f"clone failed: {r.stderr.strip()}")
     return done
+
+
+def vault_setup(*args: str) -> str:
+    """Run the bundled copy of vault-setup's script; raise GhError with its output on failure."""
+    r = subprocess.run(["uv", "run", "--quiet", "--script", str(VAULT_SETUP), *args],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        out = "\n".join(l for l in (r.stdout + r.stderr).splitlines() if l.strip())
+        raise GhError(f"vault_setup.py {args[0]} failed:\n{out}")
+    return r.stdout
 
 
 def set_status_options(project_id: str) -> None:
@@ -277,7 +292,7 @@ def set_status_options(project_id: str) -> None:
 
 def main() -> int:
     p = argparse.ArgumentParser(
-        description="Set up a new project: private code repo, GitHub Project board, docs folder. "
+        description="Set up a new project: private code repo, GitHub Project board, vault folder. "
                     "Prints the plan only, unless --yes is given.",
         epilog="Example: uv run setup_project.py --name room-booking "
                "--description 'Book gym rooms from a phone.' --yes",
@@ -285,9 +300,9 @@ def main() -> int:
     p.add_argument("--name", required=True, help="repo name, kebab-case")
     p.add_argument("--description", required=True, help="one or two sentences, in English")
     p.add_argument("--docs-repo", default=os.environ.get("DOCS_REPO"),
-                   help="owner/name of the docs repo (default: $DOCS_REPO)")
-    p.add_argument("--create-docs-repo", nargs="?", const=DEFAULT_DOCS_REPO_NAME, metavar="NAME",
-                   help=f"no docs repo yet: create it with this name (default: {DEFAULT_DOCS_REPO_NAME}); "
+                   help="owner/name of the docs vault (default: $DOCS_REPO)")
+    p.add_argument("--create-vault", nargs="?", const=DEFAULT_VAULT_NAME, metavar="NAME",
+                   help=f"no vault yet: have vault-setup create it with this name (default: {DEFAULT_VAULT_NAME}); "
                         "ignored when DOCS_REPO/--docs-repo is set")
     p.add_argument("--dest", default=".", help="folder to clone into (default: current folder)")
     p.add_argument("--yes", action="store_true", help="create everything (otherwise plan only)")
@@ -296,7 +311,7 @@ def main() -> int:
     dest = Path(a.dest).expanduser().resolve()
     desc = " ".join(a.description.split())
     try:
-        s = preflight(a.name, a.docs_repo, dest, a.create_docs_repo)
+        s = preflight(a.name, a.docs_repo, dest, a.create_vault)
     except GhError as e:
         print(f"BLOCKED  {e}")
         return 2
@@ -317,12 +332,12 @@ def main() -> int:
         created = {k: v for k, v in done.items() if k != "warnings"}
         print("CREATED BEFORE THE FAILURE")
         for k, v in created.items():
-            print(f"  {k:<6} {v}")
+            print(f"  {k:<9} {v}")
         if not created:
             print("  nothing")
         return 1
     print("\nCREATED")
-    for k in ("docs_repo", "repo", "board", "docs", "clone"):
+    for k in ("repo", "board", "vault", "docs", "pointer", "clone"):
         if k in done:
             print(f"  {k:<9} {done[k]}")
     if s["new_docs"]:
