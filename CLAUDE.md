@@ -95,3 +95,10 @@ Documentation is written as the collection grows, never left for later. CI fails
 - The owner is a developer (React/TypeScript, Node, Go, some Python). No need to explain git or GitHub basics.
 - Give concrete steps and ready-to-use files, not generalities.
 - If a request goes against these rules or looks like a bad idea, say so clearly before acting.
+
+<!-- vault:start -->
+## Documentation
+
+This project's documentation lives in the vault, not in this repo: [JSharles/techne-vault/skill-em-all](https://github.com/JSharles/techne-vault/tree/main/skill-em-all).
+Write product, architecture, decision, guide, brand and metrics docs there, following the rules in the [vault README](https://github.com/JSharles/techne-vault/blob/main/README.md) (folders, types, frontmatter, full-path wikilinks).
+<!-- vault:end -->
