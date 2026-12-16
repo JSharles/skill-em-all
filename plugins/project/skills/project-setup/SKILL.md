@@ -42,7 +42,7 @@ If your own environment refuses to run the script (a permission prompt the user 
 
 If `DOCS_REPO` is unset, the user may not know what the docs repo is. Explain it in two lines in the preview: one private repo that holds the technical and product docs of all their projects, one folder per project, so code repos link to it instead of duplicating docs. Then let them choose:
 
-- **Create it now:** ask for its name (the script's default is `docs`), and run the preview again with `--create-docs-repo <name>`. It is created, private, in the same validated run, and the script prints the `export DOCS_REPO=...` line; tell the user to add it to their shell profile so the next projects use it.
+- **Create it now:** ask for its name, suggesting the script's default `techne-vault` (the name Techné, a studio for Product Engineers built around Claude Code, looks for; any other name works), and run the preview again with `--create-docs-repo <name>`. It is created, private, in the same validated run, and the script prints the `export DOCS_REPO=...` line; tell the user to add it to their shell profile so the next projects use it.
 - **Decline:** the docs README goes to `docs/README.md` in the code repo, and setup continues. Mention they can create the docs repo later.
 
 Only create the docs repo when the user picks it explicitly: it becomes the home of all their future docs, so it is their decision, not a side effect. If `DOCS_REPO` is set but not reachable, do not offer to create it (it is probably a typo or an access problem): say so and use the fallback.

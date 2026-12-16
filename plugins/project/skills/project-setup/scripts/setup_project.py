@@ -39,8 +39,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-# Provisional default: the owner has not named his docs system yet.
-DEFAULT_DOCS_REPO_NAME = "docs"
+# Default name of the central docs repo (the "vault"). Named after Techne, the
+# owner's studio for Product Engineers, which reads this vault. The vault holds
+# the docs of the user's own projects, not Techne's docs. Any other name works.
+DEFAULT_DOCS_REPO_NAME = "techne-vault"
 DOCS_REPO_DESCRIPTION = "Central technical and product documentation of all my projects, one folder per project."
 DOCS_REPO_README = """# Documentation
 
