@@ -3,10 +3,14 @@
 # requires-python = ">=3.10"
 # dependencies = ["pyyaml>=6"]
 # ///
-"""Set up a project's folder in the docs vault (techne-vault by default) and link it.
+"""Set up a project's folder in the docs vault (techne-vault by default), link it, and file docs into it.
 
-Four commands. Each one only prints its plan unless --yes is given, and none of
-them ever overwrites an existing document.
+Shared by the vault skills of the skill-em-all-project plugin: the source is
+plugins/skill-em-all-project/shared/vault/vault_setup.py, copied into each skill
+by scripts/sync_shared.py. Edit the source, never a copy.
+
+Five commands. Each one that writes only prints its plan unless --yes is given,
+and none of them overwrites a document unless it is named with --replace.
 
   init     Create the project's folder in the vault (product/ architecture/
            decisions/ guides/ brand/ metrics/, each with a .gitkeep), add the
@@ -17,12 +21,19 @@ them ever overwrites an existing document.
   scan     List the documentation already in a code repo (README, docs/,
            ADRs...) with a hint of where each file could go in the vault.
            Read-only.
-  write    Add documents (already reformatted to the vault schema) to the
-           project's folder, after checking their name and frontmatter. Marks
-           the targets of `supersedes` as superseded. Refuses to overwrite.
+  list     List the project's documents (path, type, status, title) and the
+           next free ADR number, to find related docs and name new ones.
+           Read-only.
+  write    Add documents (already written to the vault schema) to the
+           project's folder, after checking their name and frontmatter, and
+           replace existing ones only when given with --replace (an edit the
+           user approved). Marks the targets of `supersedes` as superseded.
+           Brand files (images, palettes) go to brand/ next to their
+           companion note. One commit for the whole batch.
   pointer  Add a short "Documentation" section to the code repo's CLAUDE.md
-           (or AGENTS.md) pointing agents to the project's vault folder: through
-           a pull request by default, or a direct commit with --direct.
+           (or AGENTS.md) pointing agents to the project's vault folder, or
+           bring an older version of that section up to date: through a pull
+           request by default, or a direct commit with --direct.
 
 The vault is worked on in a git clone: --vault-dir uses your local clone (only
 the files this script adds are committed), otherwise the vault (--vault, default
@@ -429,15 +440,20 @@ def as_date(v) -> bool:
     return isinstance(v, dt.date) or (isinstance(v, str) and bool(DATE.match(v)))
 
 
-def check_doc(project: str, dest: str, src: Path, vault_dir: Path) -> tuple[list[str], list[str], list[str]]:
+def check_doc(project: str, dest: str, src: Path, vault_dir: Path,
+              replace: bool = False) -> tuple[list[str], list[str], list[str]]:
     """Return (errors, warnings, superseded targets as vault paths)."""
     errors, warnings, superseded = [], [], []
     parts = Path(dest).parts
     if len(parts) != 2 or parts[0] not in FOLDERS:
         return [f"{dest}: must be <folder>/<file> with folder in {', '.join(FOLDERS)}"], [], []
     folder, name = parts
-    if (vault_dir / project / dest).exists():
-        return [f"{dest}: already exists in the vault, never overwritten (pick another name)"], [], []
+    exists = (vault_dir / project / dest).exists()
+    if exists and not replace:
+        return [f"{dest}: already exists in the vault, never overwritten (pick another name, or pass it with "
+                "--replace if the user approved this edit)"], [], []
+    if replace and not exists:
+        return [f"{dest}: --replace needs an existing document, this one does not exist (use --file)"], [], []
     if not src.is_file():
         return [f"{src}: file not found"], [], []
     if not name.endswith(".md"):
@@ -465,6 +481,8 @@ def check_doc(project: str, dest: str, src: Path, vault_dir: Path) -> tuple[list
     for k in ("created", "updated", "date"):
         if k in fm and not as_date(fm[k]):
             errors.append(f"{dest}: `{k}` must be a date YYYY-MM-DD")
+    if replace and "updated" in fm and str(fm["updated"]) != dt.date.today().isoformat():
+        warnings.append(f"{dest}: edited document whose `updated` is not today ({fm['updated']})")
     if fm.get("type") == "adr":
         for k in ("date", "decision_makers"):
             if k not in fm:
@@ -510,13 +528,17 @@ def mark_superseded(path: Path, today: str) -> None:
 def cmd_write(args: argparse.Namespace, tmp: Path) -> int:
     if not KEBAB.match(args.project):
         raise Blocked(f"project name '{args.project}' is not kebab-case")
-    pairs = []
-    for spec in args.file:
-        if "=" not in spec:
-            raise Blocked(f"--file {spec!r}: expected SOURCE=FOLDER/NAME, e.g. ./adr.md=decisions/0001-use-postgres.md")
-        src, dest = spec.split("=", 1)
-        pairs.append((Path(src).expanduser().resolve(), dest.strip("/")))
-    dests = [d for _, d in pairs]
+    pairs = []  # (source, destination, replace)
+    for flag, specs, replace in (("--file", args.file or [], False), ("--replace", args.replace or [], True)):
+        for spec in specs:
+            if "=" not in spec:
+                raise Blocked(f"{flag} {spec!r}: expected SOURCE=FOLDER/NAME, "
+                              "e.g. ./adr.md=decisions/0001-use-postgres.md")
+            src, dest = spec.split("=", 1)
+            pairs.append((Path(src).expanduser().resolve(), dest.strip("/"), replace))
+    if not pairs:
+        raise Blocked("nothing to write: pass --file SOURCE=FOLDER/NAME (new document) or --replace (approved edit)")
+    dests = [d for _, d, _ in pairs]
     if len(set(dests)) != len(dests):
         raise Blocked("two --file entries have the same destination")
     vault = Vault(args, tmp)
@@ -524,15 +546,20 @@ def cmd_write(args: argparse.Namespace, tmp: Path) -> int:
     if not (vault.dir / args.project).is_dir():
         raise Blocked(f"{args.project}/ does not exist in the vault: run `init` first")
     errors, warnings, superseded = [], [], []
-    for src, dest in pairs:
-        e, w, s = check_doc(args.project, dest, src, vault.dir)
+    for src, dest, replace in pairs:
+        e, w, s = check_doc(args.project, dest, src, vault.dir, replace)
         errors += e
         warnings += w
         superseded += s
+    for _, dest, _ in pairs:
+        if dest.startswith("brand/") and not dest.endswith(".md"):
+            note = str(Path(dest).with_suffix(".md"))
+            if note not in dests and not (vault.dir / args.project / note).exists():
+                warnings.append(f"{dest}: no companion note {note} (type brand-asset) in this batch or the vault")
     print("PLAN")
     print(f"  Vault          {vault.slug or vault.dir}")
-    for src, dest in pairs:
-        print(f"  Add            {args.project}/{dest}  (from {src})")
+    for src, dest, replace in pairs:
+        print(f"  {'Replace' if replace else 'Add':<15}{args.project}/{dest}  (from {src})")
     for s in sorted(set(superseded)):
         print(f"  Mark           {s}: status superseded")
     for w in warnings:
@@ -546,7 +573,7 @@ def cmd_write(args: argparse.Namespace, tmp: Path) -> int:
         return 0
     today = dt.date.today().isoformat()
     touched = []
-    for src, dest in pairs:
+    for src, dest, _ in pairs:
         target = vault.dir / args.project / dest
         shutil.copyfile(src, target)
         touched.append(f"{args.project}/{dest}")
@@ -558,11 +585,48 @@ def cmd_write(args: argparse.Namespace, tmp: Path) -> int:
         mark_superseded(vault.dir / s, today)
         touched.append(s)
     n = len(pairs)
-    sha = vault.commit(touched, f"Add {n} doc{'s' if n > 1 else ''} to {args.project}", push=not args.no_push)
+    message = args.message or f"Add {n} doc{'s' if n > 1 else ''} to {args.project}"
+    sha = vault.commit(touched, message, push=not args.no_push)
     print("\nDONE")
     print(f"  commit   {sha}" + ("" if not args.no_push else " (not pushed)"))
-    for _, dest in pairs:
+    for _, dest, _ in pairs:
         print(f"  doc      {vault.url(f'{args.project}/{dest}')}")
+    return 0
+
+
+# --------------------------------------------------------------------------- list
+
+
+def cmd_list(args: argparse.Namespace, tmp: Path) -> int:
+    if not KEBAB.match(args.project):
+        raise Blocked(f"project name '{args.project}' is not kebab-case")
+    vault = Vault(args, tmp)
+    root = vault.dir / args.project
+    if not root.is_dir():
+        projects = sorted(p.name for p in vault.dir.iterdir() if p.is_dir() and not p.name.startswith("."))
+        raise Blocked(f"{args.project}/ does not exist in the vault (projects: {', '.join(projects) or 'none'}): "
+                      "set it up with the vault-setup skill first")
+    print(f"PROJECT  {args.project}/  in {vault.slug or vault.dir}")
+    numbers = []
+    for folder in FOLDERS:
+        files = sorted(p for p in (root / folder).glob("*") if p.is_file() and p.name != ".gitkeep") \
+            if (root / folder).is_dir() else []
+        print(f"  {folder}/" + ("  (empty)" if not files else ""))
+        for f in files:
+            m = re.match(r"^(\d{4})-", f.name)
+            if folder == "decisions" and m:
+                numbers.append(int(m.group(1)))
+            if f.suffix != ".md":
+                print(f"    {f.name}")
+                continue
+            try:
+                fm, _, body = split_frontmatter(f.read_text(encoding="utf-8"))
+            except yaml.YAMLError:
+                fm, body = None, ""
+            fm = fm or {}
+            title = next((l.lstrip("# ").strip() for l in body.splitlines() if l.startswith("# ")), "")
+            print(f"    {f.name:<44} {str(fm.get('type', '?')):<16} {str(fm.get('status', '?')):<11} {title[:60]}")
+    print(f"NEXT ADR  {max(numbers, default=0) + 1:04d}")
     return 0
 
 
@@ -575,7 +639,10 @@ def pointer_block(vault_slug: str, branch: str, project: str) -> str:
     return (f"{POINTER_START}\n## Documentation\n\n"
             f"This project's documentation lives in the vault, not in this repo: [{vault_slug}/{project}]({url}).\n"
             f"Write product, architecture, decision, guide, brand and metrics docs there, following the rules in "
-            f"the [vault README]({readme}) (folders, types, frontmatter, full-path wikilinks).\n{POINTER_END}\n")
+            f"the [vault README]({readme}) (folders, types, frontmatter, full-path wikilinks).\n"
+            f"At the end of a task where a real decision was made (a choice between options, for a reason, that "
+            f"commits the product, architecture or brand beyond the task), propose filing it in the vault with the "
+            f"`vault-capture` skill. Nothing is written there without the owner's OK.\n{POINTER_END}\n")
 
 
 def cmd_pointer(args: argparse.Namespace, tmp: Path) -> int:
@@ -603,14 +670,21 @@ def cmd_pointer(args: argparse.Namespace, tmp: Path) -> int:
     old = path.read_text(encoding="utf-8") if path.exists() else None
     print("PLAN")
     print(f"  Code repo      {args.repo or base}")
-    if old is not None and POINTER_START in old:
-        print(f"  Change         nothing: {target} already points to the vault")
-        return 0
+    block = pointer_block(args.vault, vault_branch, args.project)
+    current = None
+    if old is not None and POINTER_START in old and POINTER_END in old:
+        start, end = old.index(POINTER_START), old.index(POINTER_END) + len(POINTER_END)
+        current = old[start:end]
+        if current.strip() == block.strip():
+            print(f"  Change         nothing: {target} already points to the vault")
+            return 0
     mode = "direct commit on the current branch" if args.direct else f"pull request from branch {POINTER_BRANCH}"
-    print(f"  Change         {target}: {'append' if old is not None else 'create with'} a Documentation section")
+    action = ("update its Documentation section to the current version" if current is not None
+              else "append a Documentation section" if old is not None else "create with a Documentation section")
+    print(f"  Change         {target}: {action}")
     print(f"  How            {mode}" + (" (not pushed)" if args.no_push else ""))
     print("  Section")
-    for line in pointer_block(args.vault, vault_branch, args.project).splitlines():
+    for line in block.splitlines():
         print(f"    {line}")
     if not args.yes:
         print("\nNothing written. Re-run with --yes once the plan is validated.")
@@ -620,7 +694,10 @@ def cmd_pointer(args: argparse.Namespace, tmp: Path) -> int:
         if run("git", "rev-parse", "--verify", "--quiet", POINTER_BRANCH, cwd=base, check=False).strip():
             raise Failed(f"branch {POINTER_BRANCH} already exists in {base}")
         run("git", "checkout", "-q", "-b", POINTER_BRANCH, cwd=base)
-    text = (old.rstrip("\n") + "\n\n" if old else "") + pointer_block(args.vault, vault_branch, args.project)
+    if current is not None:
+        text = old.replace(current, block.rstrip("\n"), 1)
+    else:
+        text = (old.rstrip("\n") + "\n\n" if old else "") + block
     path.write_text(text, encoding="utf-8")
     run("git", "add", "--", target, cwd=base)
     run("git", "commit", "-q", "-m", "Point agents to the project's docs in the vault", "--", target, cwd=base)
@@ -674,12 +751,21 @@ def main() -> int:
     sp.add_argument("--repo", help="owner/name of the code repo (cloned to a temporary folder)")
     sp.add_argument("--repo-dir", help="local folder of the code repo")
 
-    sp = sub.add_parser("write", help="add reformatted docs to the project's vault folder",
+    sp = sub.add_parser("list", help="list the project's docs and the next ADR number, read-only")
+    sp.add_argument("--project", required=True)
+    sp.add_argument("--vault", default=os.environ.get("DOCS_REPO"),
+                    help="owner/name of the vault repo (default: $DOCS_REPO)")
+    sp.add_argument("--vault-dir", help="use this local clone of the vault instead of a temporary clone")
+
+    sp = sub.add_parser("write", help="add docs to the project's vault folder, or replace approved edits",
                         epilog="Example: vault_setup.py write --project acme "
                                "--file /tmp/adr.md=decisions/0001-use-postgres.md --yes")
     sp.add_argument("--project", required=True)
-    sp.add_argument("--file", action="append", required=True, metavar="SOURCE=FOLDER/NAME",
-                    help="local file and its destination inside the project folder; repeat for several files")
+    sp.add_argument("--file", action="append", metavar="SOURCE=FOLDER/NAME",
+                    help="new document (or brand file) and its destination inside the project folder; repeatable")
+    sp.add_argument("--replace", action="append", metavar="SOURCE=FOLDER/NAME",
+                    help="new content for an EXISTING document, for an edit the user approved; repeatable")
+    sp.add_argument("--message", help="commit message (default: Add N docs to <project>)")
     vault_opts(sp)
 
     sp = sub.add_parser("pointer", help="add a Documentation section pointing to the vault in the code repo's CLAUDE.md")
@@ -693,7 +779,8 @@ def main() -> int:
     sp.add_argument("--yes", action="store_true", help="apply the plan (otherwise only print it)")
 
     args = p.parse_args()
-    handler = {"init": cmd_init, "scan": cmd_scan, "write": cmd_write, "pointer": cmd_pointer}[args.command]
+    handler = {"init": cmd_init, "scan": cmd_scan, "list": cmd_list, "write": cmd_write,
+               "pointer": cmd_pointer}[args.command]
     with tempfile.TemporaryDirectory(prefix="vault-setup-") as t:
         try:
             return handler(args, Path(t))

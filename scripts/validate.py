@@ -19,7 +19,9 @@ Checks:
   - every plugin directory is listed in marketplace.json;
   - every domain has a README.md that mentions each of its skills, and every
     skill has its own README.md (user-facing documentation);
-  - the skills table in README.md is up to date (see scripts/readme.py).
+  - the skills table in README.md is up to date (see scripts/readme.py);
+  - every copy of a plugin's shared files matches its source under
+    plugins/<plugin>/shared/ (see scripts/sync_shared.py).
 
 Usage:
   uv run scripts/validate.py [--root PATH]
@@ -164,6 +166,11 @@ def validate(root: Path) -> list[str]:
             errors.append("README.md: skills table is out of date, run `uv run scripts/readme.py`")
     except ValueError as e:
         errors.append(f"README.md: {e}")
+
+    # 5. Copies of shared files match their source.
+    import sync_shared  # noqa: E402
+
+    errors += sync_shared.check(root)
 
     return errors
 

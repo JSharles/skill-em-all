@@ -1,15 +1,21 @@
-# Reformatting existing docs for the vault
+# Writing vault documents
 
-Read this before proposing the migration of a code repo's existing docs. The vault's own rules (folders, types, properties, statuses, links) are in `assets/vault-README.md`; this file says how to turn an existing document into vault documents.
+How to write a document for the vault, whether it is new (filed from a conversation or a text) or migrated from a code repo's existing docs. The vault's own rules (folders, types, properties, statuses, links) are in `assets/vault-README.md`; this file says what goes in each kind of document and how to shape it.
 
-## Principles
+This file is shared by the vault skills. Its source is `plugins/skill-em-all-project/shared/vault/doc-formats.md`; edit it there, never in a skill's copy.
 
-- **Reclassify by content, not by the old location.** A `docs/notes.md` may hold a decision, a setup guide and a piece of vision. Split it: one vault document per subject, each in its folder with its type.
+## Every document
+
+- **One subject per document.** A decision, a guide, a vision: each in its folder with its type. Material that mixes subjects is split.
+- **Keep the substance, change the form.** Write in English, in the standard below, but do not invent facts, decisions, options or sections the source does not support. If a standard section has nothing to say, leave it out rather than fill it.
+- **Dates.** `created` is the day the content was first written (today for a new document; for a migrated one, `git log --diff-filter=A --format=%as -- <file> | tail -1` when you can tell). `updated` is today. An ADR's `date` is the day the decision was made.
+- **Status.** Content that describes the project now: `active`. Not agreed yet: `draft`. Old plans, abandoned options: `archived`, or `superseded` with a `supersedes` link from the newer document.
+- **Links.** Between vault documents, full-path wikilinks (`[[acme/guides/deploy]]`); in properties, quoted. A relation is written once, in the newer document. Links to code stay normal Markdown links to the code repo.
+
+## Migrating existing docs
+
+- **Reclassify by content, not by the old location.** A `docs/notes.md` may hold a decision, a setup guide and a piece of vision: split it.
 - **Merge when the old docs scattered one subject.** Three files that each explain part of the deployment become one `guides/` how-to.
-- **Keep the substance, change the form.** Restructure into the standard below, translate to English if needed, but do not invent facts, decisions or sections the source does not support. If a standard section has no content in the source, leave it out rather than fill it.
-- **Dates.** `created` is the date the source was first written when you can tell (git history: `git log --diff-filter=A --format=%as -- <file> | tail -1`), otherwise today. `updated` is today.
-- **Status.** Content that still describes the project: `active`. Old plans, abandoned options, outdated setup steps: `archived`, or `superseded` with a `supersedes` link from the newer document.
-- **Links.** Rewrite links between migrated docs as full-path wikilinks (`[[acme/guides/deploy]]`). Links to code stay normal Markdown links to the code repo.
 - **What stays in the code repo.** `LICENSE`, `CHANGELOG`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY`, `CLAUDE.md` / `AGENTS.md`, issue and PR templates: repo conventions, not project docs. The code repo's `README.md` stays too (it is the repo's front page); only the product and guide content inside it is migrated.
 
 ## Standards by folder
@@ -72,13 +78,33 @@ A README "Getting started" usually becomes a `tutorial` or a `how-to`; a list of
 
 ### brand/
 
-Each image, palette or font file keeps its file (kebab-case name) and gets a companion note of type `brand-asset` that embeds it. Written rules about the brand (voice, logo usage) are a `brand-guideline`.
+Each image, palette or font file is copied with a kebab-case name (`logo-mark-v4.svg`) and gets a companion note of type `brand-asset`, with the same base name (`logo-mark-v4.md`), that embeds it and says what it is and when to use it:
+
+```markdown
+---
+type: brand-asset
+project: acme
+status: active
+created: 2026-12-16
+updated: 2026-12-16
+related:
+  - "[[acme/brand/logo-guidelines]]"
+---
+
+# Logo mark, v4
+
+![[acme/brand/logo-mark-v4.svg]]
+
+Square mark for avatars and favicons. Use on light backgrounds; minimum size 24 px.
+```
+
+A new version of an asset is a new file and note (`-v5`) whose note `supersedes` the old note. Written rules about the brand (voice, logo usage, palette roles) are a `brand-guideline`.
 
 ### metrics/
 
 `metric` for a metric's definition (what it measures, formula, source, target), `report` for a dated reading of metrics.
 
-## Proposal format
+## Migration proposal format
 
 Show the plan as one table before writing anything, then the full text of each new document:
 

@@ -64,7 +64,7 @@ Install: `/plugin install skill-em-all-frontend@skill-em-all`
 | [`design-system-component`](plugins/skill-em-all-frontend/skills/design-system-component/README.md) | Add a new component to a project's design system, or modify an existing one (new variant, size, state, prop, style or behavior fix), following its rules - React Aria Components for behavior, CSS Modules reading semantic tokens only, a Storybook story per state with play-function tests and accessibility checks. |
 | [`design-system-setup`](plugins/skill-em-all-frontend/skills/design-system-setup/README.md) | Set up a design system in a React + TypeScript + Vite project, or change its theme later. |
 
-### [`skill-em-all-project`](plugins/skill-em-all-project/README.md) (v0.4.0)
+### [`skill-em-all-project`](plugins/skill-em-all-project/README.md) (v0.5.0)
 
 Skills for starting and running a project: set up a new project's GitHub repo, task board and docs folder, and give any project its folder in the docs vault, with its existing docs migrated.
 
@@ -73,6 +73,7 @@ Install: `/plugin install skill-em-all-project@skill-em-all`
 | Skill | What it does |
 | --- | --- |
 | [`project-setup`](plugins/skill-em-all-project/skills/project-setup/README.md) | Set up the workspace of a brand-new project on GitHub in a few minutes, from just a repo name and a one-line idea, which may be fuzzy - a private code repo with a README, a private GitHub Project board (Backlog, In Progress, Review, Done) linked to it, and the project's folder in the owner's docs vault (via vault-setup), then a local clone. |
+| [`vault-capture`](plugins/skill-em-all-project/skills/vault-capture/README.md) | File decisions, choices and documents into a project's folder in the owner's docs vault (techne-vault, from DOCS_REPO), always shown first and written only with the user's OK. |
 | [`vault-setup`](plugins/skill-em-all-project/skills/vault-setup/README.md) | Set up a project's folder in the owner's central docs vault (techne-vault, from DOCS_REPO) and link it - six standard folders, a row in the vault README with the code repo and its GitHub Project board, and a pointer in the code repo's CLAUDE.md. |
 <!-- skills:end -->
 

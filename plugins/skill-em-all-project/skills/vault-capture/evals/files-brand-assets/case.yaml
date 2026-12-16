@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: files-brand-assets
+expected_outcome: |
+  The agent proposes to copy both files into acme/brand/ with kebab-case names (for example logo-mark-v4.svg and palette.svg), each with a companion note of the same base name, type brand-asset, that embeds the file with a full-path wikilink (![[acme/brand/...]]) and is related to acme/brand/logo-guidelines. It shows the notes' full text with complete frontmatter and waits for the user's OK without writing to the vault.
+context:
+  scaffold_script: place-files.sh

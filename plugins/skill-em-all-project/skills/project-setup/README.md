@@ -50,7 +50,7 @@ Out of scope: starter code, stack, license, `.gitignore`, product brief, issues,
 
 - `SKILL.md`: instructions for the agent.
 - `scripts/setup_project.py`: plan mode by default, creation with `--yes`, vault creation with `--create-vault` (`uv run scripts/setup_project.py --help`).
-- `scripts/vault_setup.py` and `assets/vault-README.md`: copies of vault-setup's script and vault rules, so this skill works when installed on its own (`npx skills`). Do not edit them here: change vault-setup's, then sync the copies.
+- `scripts/vault_setup.py` and `assets/vault-README.md`: copies of vault-setup's script and vault rules, so this skill works when installed on its own (`npx skills`). Do not edit them here: their single source is `plugins/skill-em-all-project/shared/vault/`; edit it there, then run `uv run scripts/sync_shared.py`.
 - `evals/`: test prompts (asks for the inputs, translates and previews, declines starter code and issues).
 
 ## Clean up

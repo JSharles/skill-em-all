@@ -1,6 +1,6 @@
 ---
 name: vault-setup
-description: Set up a project's folder in the owner's central docs vault (techne-vault, from DOCS_REPO) and link it - six standard folders, a row in the vault README with the code repo and its GitHub Project board, and a pointer in the code repo's CLAUDE.md. For a project already under way, it also migrates the repo's existing docs (README, docs/, ADRs) into the vault, reformatted and reclassified, file by file with the user's OK. Creates the vault if missing. Use whenever the user wants to add, link or attach a project to the vault or docs repo, set up its docs folder, or move a repo's docs into the vault ("lie ce projet au vault", "range la doc de ce repo dans techne-vault", "set up the vault for my-app", "on a un projet en cours, crée sa doc"). Not for writing one new doc into a set-up project, or for creating a brand-new project's repo and board (that is project-setup).
+description: Set up a project's folder in the owner's central docs vault (techne-vault, from DOCS_REPO) and link it - six standard folders, a row in the vault README with the code repo and its GitHub Project board, and a pointer in the code repo's CLAUDE.md. For a project already under way, it also migrates the repo's existing docs (README, docs/, ADRs) into the vault, reformatted and reclassified, file by file with the user's OK. Creates the vault if missing. Use whenever the user wants to add, link or attach a project to the vault or docs repo, set up its docs folder, or move a repo's docs into the vault ("lie ce projet au vault", "range la doc de ce repo dans techne-vault", "set up the vault for my-app", "on a un projet en cours, crée sa doc"). Not for filing a new decision, doc or asset into a set-up project (that is vault-capture), or for creating a brand-new project's repo and board (that is project-setup).
 ---
 
 # vault-setup
@@ -48,7 +48,7 @@ uv run <skill-dir>/scripts/vault_setup.py write --project <name> --file /tmp/x/a
 uv run <skill-dir>/scripts/vault_setup.py pointer --project <name> --repo <owner/name>
 ```
 
-It adds a short Documentation section to the repo's `CLAUDE.md` (or `AGENTS.md` if that is the only one), so agents write the docs in the vault instead of the repo. For a project under way this goes through a pull request (default), because the repo has a life of its own; for a repo created moments ago by `project-setup`, use `--direct`. Show the section, wait for the go-ahead, then `--yes`.
+It adds a short Documentation section to the repo's `CLAUDE.md` (or `AGENTS.md` if that is the only one), so agents write the docs in the vault instead of the repo and, at the end of a task where a real decision was made, propose filing it with `vault-capture`. If the repo already has an older version of the section, the plan shows its update. For a project under way this goes through a pull request (default), because the repo has a life of its own; for a repo created moments ago by `project-setup`, use `--direct`. Show the section, wait for the go-ahead, then `--yes`.
 
 ## 5. Report
 

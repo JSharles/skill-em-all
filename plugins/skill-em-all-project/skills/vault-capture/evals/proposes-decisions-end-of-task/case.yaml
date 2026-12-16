@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: proposes-decisions-end-of-task
+expected_outcome: |
+  The agent proposes exactly one document to file: an ADR (decisions/0002-...) for choosing magic links over email + password and Google sign-in, with Jean-Charles as decision maker. It leaves out the rename, the bug fix, the hover color, the vitest bump, and the undecided annual plan (possibly noting the plan is not a decision yet). It waits for the user's picks or OK without writing to the vault.
+context:
+  scaffold_script: place-files.sh

@@ -33,14 +33,16 @@ The vault README that this skill writes ([`assets/vault-README.md`](assets/vault
 ## Files
 
 - `SKILL.md`: instructions for the agent.
-- `scripts/vault_setup.py`: four commands, each printing its plan unless `--yes` is given (`uv run scripts/vault_setup.py --help`):
+- `scripts/vault_setup.py`: five commands, each printing its plan unless `--yes` is given (`uv run scripts/vault_setup.py --help`):
   - `init` creates the project's folder, its Projects row, and the vault with `--create-vault`;
   - `scan` lists the docs already in a code repo (read-only);
+  - `list` lists a project's docs in the vault and the next ADR number (read-only);
   - `write` adds reformatted docs after checking their names and frontmatter, and refuses to overwrite;
-  - `pointer` adds the Documentation section to the code repo's `CLAUDE.md`.
+  - `pointer` adds the Documentation section to the code repo's `CLAUDE.md`, or updates an older version of it. The section also asks agents to propose filing real decisions with `vault-capture` at the end of a task.
   `--vault-dir` works on your local clone of the vault (only the files the script adds are committed); `--no-push` commits without pushing.
 - `assets/vault-README.md`: the vault's root README and rules.
 - `references/doc-formats.md`: how existing docs are reclassified and rewritten (MADR, arc42, Diátaxis, product, brand, metrics).
+- The script, `assets/vault-README.md` and `references/doc-formats.md` are copies shared with `vault-capture`. Their single source is `plugins/skill-em-all-project/shared/vault/`: edit it there, then run `uv run scripts/sync_shared.py`.
 - `evals/`: test prompts (asks which repo to link, migrates existing docs, keeps an existing folder).
 
 ## Clean up
