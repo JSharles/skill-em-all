@@ -14,7 +14,8 @@ Checks:
   - every plugins/<domain>/skills/<skill>/SKILL.md has YAML frontmatter with a
     non-empty `description` of at most 1024 characters and a `name` equal to
     the folder name;
-  - domain and skill names are kebab-case;
+  - domain and skill names are kebab-case, and every plugin name starts with
+    `skill-em-all-` (the skill namespace in Claude Code is the plugin name);
   - every plugin directory is listed in marketplace.json;
   - every domain has a README.md that mentions each of its skills, and every
     skill has its own README.md (user-facing documentation);
@@ -37,6 +38,7 @@ from pathlib import Path
 import yaml
 
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+PLUGIN_PREFIX = "skill-em-all-"
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 MAX_DESCRIPTION = 1024  # Agent Skills limit, enforced by the Claude marketplace
 SKIP_DIRS = {".git", ".worktrees", "node_modules", ".venv", "__pycache__"}
@@ -92,6 +94,8 @@ def validate(root: Path) -> list[str]:
         where = f"marketplace.json plugins[{i}] ({name or '?'})"
         if not KEBAB.match(name):
             errors.append(f"{where}: name must be kebab-case")
+        if not name.startswith(PLUGIN_PREFIX):
+            errors.append(f"{where}: name must start with {PLUGIN_PREFIX!r} (e.g. {PLUGIN_PREFIX}{name})")
         listed.add(name)
         source = entry.get("source")
         expected = f"./plugins/{name}"

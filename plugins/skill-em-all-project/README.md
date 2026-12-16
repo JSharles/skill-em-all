@@ -1,4 +1,4 @@
-# project
+# skill-em-all-project
 
 Skills for starting and running a project, whatever its stack. Enable this domain everywhere you start new work: it sets up the workspace of a new project (code repo, task board, docs folder) so the next steps have a place to land, and gives any project, new or under way, its folder in the central docs vault.
 
@@ -6,7 +6,7 @@ Skills for starting and running a project, whatever its stack. Enable this domai
 
 ```bash
 claude plugin marketplace add JSharles/skill-em-all   # once per machine
-claude plugin install project@skill-em-all
+claude plugin install skill-em-all-project@skill-em-all
 ```
 
 Other agents: `npx skills add JSharles/skill-em-all`.
