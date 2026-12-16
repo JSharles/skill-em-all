@@ -53,7 +53,7 @@ There is no closed list of domains. They appear as real skills need them.
 ## Conventions
 
 **SKILL.md**
-- Required frontmatter: `name` (same as the folder name) and `description`.
+- Required frontmatter: `name` (same as the folder name) and `description` (at most 1024 characters, checked by CI: the Claude marketplace warns and claude.ai cuts it beyond that).
 - Keep the body concise. Long details go in `references/`, and the skill says when to read them.
 
 **Scripts**
