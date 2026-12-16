@@ -37,7 +37,7 @@ A skill writes that knowledge down once. Skill 'Em All packages it by domain: ea
 ```
 
 1. **Add the marketplace.** One command per machine. The repo is a Claude Code plugin marketplace, and the skills also install in other agents through `npx skills`.
-2. **Install a domain.** A domain is a plugin: a group of skills you would enable together on the same kind of project (`frontend`, `project`…).
+2. **Install a domain.** A domain is a plugin: a group of skills you would enable together on the same kind of project (`skill-em-all-frontend`, `skill-em-all-project`…).
 3. **Ask in your own words.** Each skill describes when it applies, so the agent picks it up from a normal request. No command to remember.
 4. **Get the same result every time.** The skill carries the procedure and the rules. Anything deterministic runs as a script, so it is not re-invented on each run.
 
@@ -53,27 +53,27 @@ A skill writes that knowledge down once. Skill 'Em All packages it by domain: ea
 ## Domains and skills
 
 <!-- skills:start -->
-### [`frontend`](plugins/frontend/README.md) (v0.1.0)
+### [`skill-em-all-frontend`](plugins/skill-em-all-frontend/README.md) (v0.2.0)
 
 Skills for React web projects: set up a design system (tokens, Storybook, accessibility rules) and build its components.
 
-Install: `/plugin install frontend@skill-em-all`
+Install: `/plugin install skill-em-all-frontend@skill-em-all`
 
 | Skill | What it does |
 | --- | --- |
-| [`design-system-component`](plugins/frontend/skills/design-system-component/README.md) | Add a new component to a project's design system, or modify an existing one (new variant, size, state, prop, style or behavior fix), following its rules - React Aria Components for behavior, CSS Modules reading semantic tokens only, a Storybook story per state with play-function tests and accessibility checks. |
-| [`design-system-setup`](plugins/frontend/skills/design-system-setup/README.md) | Set up a design system in a React + TypeScript + Vite project, or change its theme later. |
+| [`design-system-component`](plugins/skill-em-all-frontend/skills/design-system-component/README.md) | Add a new component to a project's design system, or modify an existing one (new variant, size, state, prop, style or behavior fix), following its rules - React Aria Components for behavior, CSS Modules reading semantic tokens only, a Storybook story per state with play-function tests and accessibility checks. |
+| [`design-system-setup`](plugins/skill-em-all-frontend/skills/design-system-setup/README.md) | Set up a design system in a React + TypeScript + Vite project, or change its theme later. |
 
-### [`project`](plugins/project/README.md) (v0.2.1)
+### [`skill-em-all-project`](plugins/skill-em-all-project/README.md) (v0.3.0)
 
 Skills for starting and running a project: set up a new project's GitHub repo, task board and docs folder, and give any project its folder in the docs vault, with its existing docs migrated.
 
-Install: `/plugin install project@skill-em-all`
+Install: `/plugin install skill-em-all-project@skill-em-all`
 
 | Skill | What it does |
 | --- | --- |
-| [`project-setup`](plugins/project/skills/project-setup/README.md) | Set up the workspace of a brand-new project on GitHub in a few minutes, from just a repo name and a one-line idea, which may be fuzzy - a private code repo with a README, a private GitHub Project board (Backlog, In Progress, Review, Done) linked to it, and the project's folder in the owner's central docs repo, then a local clone. |
-| [`vault-setup`](plugins/project/skills/vault-setup/README.md) | Set up a project's folder in the owner's central docs vault (techne-vault, from DOCS_REPO) and link it - six standard folders, a row in the vault README with the code repo and its GitHub Project board, and a pointer in the code repo's CLAUDE.md. |
+| [`project-setup`](plugins/skill-em-all-project/skills/project-setup/README.md) | Set up the workspace of a brand-new project on GitHub in a few minutes, from just a repo name and a one-line idea, which may be fuzzy - a private code repo with a README, a private GitHub Project board (Backlog, In Progress, Review, Done) linked to it, and the project's folder in the owner's central docs repo, then a local clone. |
+| [`vault-setup`](plugins/skill-em-all-project/skills/vault-setup/README.md) | Set up a project's folder in the owner's central docs vault (techne-vault, from DOCS_REPO) and link it - six standard folders, a row in the vault README with the code repo and its GitHub Project board, and a pointer in the code repo's CLAUDE.md. |
 <!-- skills:end -->
 
 ## Roadmap
@@ -107,7 +107,7 @@ claude plugin marketplace add JSharles/skill-em-all
 Then install the domains you want (from the shell, or with `/plugin` in a session):
 
 ```bash
-claude plugin install frontend@skill-em-all
+claude plugin install skill-em-all-frontend@skill-em-all
 ```
 
 Pull new versions later with:
@@ -130,7 +130,7 @@ npx skills add JSharles/skill-em-all --skill design-system-setup -g -a cursor
 
 ```
 .claude-plugin/marketplace.json   Lists every domain (plugin)
-plugins/<domain>/                 One plugin per domain, with its README
+plugins/skill-em-all-<domain>/    One plugin per domain, with its README
   skills/<skill>/                 SKILL.md for the agent, README.md for humans,
                                   plus scripts/, references/, assets/ and evals/
 scripts/                          Repo tooling: validate.py, readme.py
@@ -144,7 +144,7 @@ Rules for adding or changing a skill live in [CLAUDE.md](CLAUDE.md). In short: a
 ```bash
 uv run scripts/readme.py     # regenerate the "Domains and skills" table
 uv run scripts/validate.py   # same checks as CI
-claude --plugin-dir ./plugins/<domain>   # try a domain locally
+claude --plugin-dir ./plugins/skill-em-all-<domain>   # try a domain locally
 ```
 
 ## License
