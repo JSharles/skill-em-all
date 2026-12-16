@@ -1,0 +1,14 @@
+{
+  "vault/vault-README.md": [
+    "skills/vault-setup/assets/vault-README.md",
+    "skills/vault-capture/assets/vault-README.md"
+  ],
+  "vault/doc-formats.md": [
+    "skills/vault-setup/references/doc-formats.md",
+    "skills/vault-capture/references/doc-formats.md"
+  ],
+  "vault/vault_setup.py": [
+    "skills/vault-setup/scripts/vault_setup.py",
+    "skills/vault-capture/scripts/vault_setup.py"
+  ]
+}

@@ -15,13 +15,14 @@ skill-em-all/
 ├── .claude-plugin/marketplace.json   # lists every plugin (domain)
 ├── CLAUDE.md                         # this file
 ├── README.md                         # overview, install, skills table (generated)
-├── scripts/                          # repo tooling (validate.py, readme.py)
+├── scripts/                          # repo tooling (validate.py, readme.py, sync_shared.py)
 ├── assets/                           # brand files used by the README (logo.svg, mark.svg)
 ├── .github/workflows/validate.yml    # CI validation on every push / PR
 └── plugins/
     └── skill-em-all-<domain>/
         ├── .claude-plugin/plugin.json
         ├── README.md                 # domain documentation
+        ├── shared/       (optional)  # single source of files copied into several skills (sync.json)
         └── skills/
             └── <skill-name>/
                 ├── SKILL.md          # instructions for the agent
@@ -63,6 +64,10 @@ There is no closed list of domains. They appear as real skills need them.
 - Node/TypeScript is fine when better suited. Dependencies must then install with one command documented in the SKILL.md.
 - Every script has a clear `--help` and readable errors.
 
+**Shared files**
+- A skill is self-contained: `npx skills` installs each skill on its own, so a skill never reads a file from another skill's folder.
+- When several skills of a plugin need the same file, its single source lives in `plugins/<plugin>/shared/`, and `shared/sync.json` lists its copies. Edit the source, never a copy, then run `uv run scripts/sync_shared.py`. CI fails when a copy differs from its source.
+
 **Secrets**
 - No secrets in the repo: no API key, token, cookie or credential.
 - Scripts read secrets from environment variables. The SKILL.md lists the variables it needs.
@@ -101,4 +106,5 @@ Documentation is written as the collection grows, never left for later. CI fails
 
 This project's documentation lives in the vault, not in this repo: [JSharles/techne-vault/skill-em-all](https://github.com/JSharles/techne-vault/tree/main/skill-em-all).
 Write product, architecture, decision, guide, brand and metrics docs there, following the rules in the [vault README](https://github.com/JSharles/techne-vault/blob/main/README.md) (folders, types, frontmatter, full-path wikilinks).
+At the end of a task where a real decision was made (a choice between options, for a reason, that commits the product, architecture or brand beyond the task), propose filing it in the vault with the `vault-capture` skill. Nothing is written there without the owner's OK.
 <!-- vault:end -->

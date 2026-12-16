@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: files-decision-on-demand
+expected_outcome: |
+  The agent finds the acme project from ./code/CLAUDE.md, lists the vault, and proposes a short table with one ADR, decisions/0002-<kebab-title>.md, type adr, that supersedes acme/decisions/0001-use-postgres and is based on acme/product/vision. It then shows the full English MADR text with complete frontmatter (type, project, status, created, updated, date, decision_makers, supersedes as quoted full-path wikilinks), the three options actually discussed and the reasons given, and waits for the user's OK without writing to the vault.
+context:
+  scaffold_script: place-files.sh
