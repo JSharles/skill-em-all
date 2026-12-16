@@ -1,0 +1,55 @@
+---
+name: vault-setup
+description: Set up a project's folder in the owner's central docs vault (techne-vault by default, from DOCS_REPO) and link it to the project - six standard folders (product, architecture, decisions, guides, brand, metrics), a row in the vault README with the code repo and its GitHub Project board, and a pointer to the vault in the code repo's CLAUDE.md. For a project already under way, it also finds the docs already in the repo (README, docs/, ADRs) and migrates them into the vault, reformatted and reclassified, file by file with the user's OK. Creates the vault itself if it does not exist yet. Use whenever the user wants to add, link, connect or attach a project to the vault or the docs repo, set up its documentation folder, or move or migrate a repo's existing docs into the vault ("lie ce projet au vault", "range la doc de ce repo dans techne-vault", "set up the vault for my-app", "on a un projet en cours, crée sa doc"). Not for writing a single new doc into an already set-up project, or for creating a brand-new project's repo and board (that is project-setup).
+---
+
+# vault-setup
+
+Give a project its place in the docs vault, link it to its code repo and board, and bring its existing docs in. The vault is one private repo holding the docs of all the owner's projects, one folder per project; it feeds Techné, a studio for Product Engineers. Its rules (folders, types, frontmatter, statuses, full-path wikilinks) are in `assets/vault-README.md`, which becomes the vault's root README: read it before writing any vault document.
+
+Everything is done by `scripts/vault_setup.py` (`uv run <skill-dir>/scripts/vault_setup.py <command> --help`). Each command prints its plan and writes nothing unless `--yes` is given. The owner wants to stay in control: show every plan, wait for the go-ahead, then run the same command with `--yes`. Nothing in the vault is ever overwritten: existing folders, rows and documents are kept and only what is missing is added; the only edit to an existing document is marking it `superseded` when a new one replaces it.
+
+Everything written to the vault and the code repo is in English, even when the user speaks French.
+
+## 1. Identify the project, the repo and the vault
+
+- **Project already under way:** ask which code repo to link (`owner/name`), explicitly, even if the current folder looks like a repo, because the link is permanent. The project folder takes the repo's name unless the user picks another kebab-case name.
+- **No code repo yet** (a project that is only an idea): the folder needs just a kebab-case name; it can be linked to a repo later by running `init` again with `--repo`.
+- **The vault** comes from `DOCS_REPO` (`owner/name`). If the user has a local clone of it, pass `--vault-dir` so their clone is used; otherwise a temporary clone is used.
+- **No vault yet** (`DOCS_REPO` unset): explain in two lines what it is (one private repo for the docs of all their projects, one folder per project, code repos link to it), then let them choose to create it now (`--create-vault`, default name `techne-vault`, any kebab-case name works) or stop. Create it only on an explicit yes: it becomes the home of all their future docs. If `DOCS_REPO` is set but unreachable, do not offer to create one: it is probably a typo or an access problem.
+
+## 2. Create the project's folder
+
+```bash
+uv run <skill-dir>/scripts/vault_setup.py init --project <name> --repo <owner/name>
+```
+
+The plan lists what is missing and will be added: the six folders (each with a `.gitkeep`), the project's row in the README's Projects table, and, for a new vault, the vault and its README. The board linked to the code repo is found automatically when there is exactly one; with several, the plan lists them and you ask which one (`--board URL`); with none, there is no board link and you propose nothing. Show the plan and every `WARNING`, wait for the go-ahead, then re-run with `--yes`. If the vault was created, pass on the `export DOCS_REPO=...` line for the user's shell profile.
+
+## 3. Bring the existing docs in (project under way)
+
+```bash
+uv run <skill-dir>/scripts/vault_setup.py scan --repo <owner/name>     # or --repo-dir <local clone>
+```
+
+The scan lists the docs it found, with a hint of where each could go, and the files that stay in the code repo. Hints come from paths only: read every candidate before proposing anything. Then read `references/doc-formats.md` and propose the migration as one table (source, vault document, type, action: reformat, split, merge, extract or skip with the reason). Old docs are often organized and formatted differently, so reclassify by content and rewrite each document in the vault's format; never copy one as is.
+
+Go file by file: show the full text of each new document (frontmatter included, `created`/`updated` dates set) and wait for the user's OK or corrections before writing it. Save the approved documents to a temporary folder, then:
+
+```bash
+uv run <skill-dir>/scripts/vault_setup.py write --project <name> --file /tmp/x/adr.md=decisions/0001-use-redis.md [--file ...]
+```
+
+`write` checks names and frontmatter against the vault rules and refuses to overwrite. Fix any `BLOCKED` line yourself and re-run the plan. With `--yes`, it commits the approved documents in one commit. The originals stay untouched in the code repo; mention that the user can delete them there once they are happy.
+
+## 4. Point the code repo to the vault
+
+```bash
+uv run <skill-dir>/scripts/vault_setup.py pointer --project <name> --repo <owner/name>
+```
+
+It adds a short Documentation section to the repo's `CLAUDE.md` (or `AGENTS.md` if that is the only one), so agents write the docs in the vault instead of the repo. For a project under way this goes through a pull request (default), because the repo has a life of its own; for a repo created moments ago by `project-setup`, use `--direct`. Show the section, wait for the go-ahead, then `--yes`.
+
+## 5. Report
+
+Give the links the script printed (vault folder, documents, pull request), every `WARNING`, and what was skipped. On `BLOCKED`, say what blocks and the fix the script gives; nothing was written. On `FAILED`, pass on the error and the `HINT`, and say what was already done (each command commits on its own, so earlier steps stay). If your environment refuses to run the script or reach GitHub, say so and that nothing was written; do not work around it with other commands.

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: keeps-existing-folder
+expected_outcome: |
+  The agent runs the init plan against ./vault, which already has acme/product/vision.md and acme/decisions/. It reports that only the missing folders (architecture, guides, brand, metrics), the README and the Projects row will be added, that the existing files are kept, and waits for the go-ahead without running --yes.
+context:
+  scaffold_script: place-files.sh

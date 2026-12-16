@@ -1,7 +1,7 @@
 {
   "name": "project",
-  "version": "0.1.1",
-  "description": "Skills for starting and running a project: set up a new project's repo, task board and docs folder.",
+  "version": "0.2.0",
+  "description": "Skills for starting and running a project: set up a new project's repo, task board and docs folder, and give any project its folder in the docs vault.",
   "author": {
     "name": "JSharles",
     "url": "https://github.com/JSharles"

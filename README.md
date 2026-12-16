@@ -64,15 +64,16 @@ Install: `/plugin install frontend@skill-em-all`
 | [`design-system-component`](plugins/frontend/skills/design-system-component/README.md) | Add a new component to a project's design system, or modify an existing one (new variant, size, state, prop, style or behavior fix), following its rules - React Aria Components for behavior, CSS Modules reading semantic tokens only, a Storybook story per state with play-function tests and accessibility checks. |
 | [`design-system-setup`](plugins/frontend/skills/design-system-setup/README.md) | Set up a design system in a React + TypeScript + Vite project, or change its theme later. |
 
-### [`project`](plugins/project/README.md) (v0.1.1)
+### [`project`](plugins/project/README.md) (v0.2.0)
 
-Skills for starting and running a project: set up a new project's GitHub repo, task board and docs folder.
+Skills for starting and running a project: set up a new project's GitHub repo, task board and docs folder, and give any project its folder in the docs vault, with its existing docs migrated.
 
 Install: `/plugin install project@skill-em-all`
 
 | Skill | What it does |
 | --- | --- |
 | [`project-setup`](plugins/project/skills/project-setup/README.md) | Set up the workspace of a brand-new project on GitHub in a few minutes, from just a repo name and a one-line idea, which may be fuzzy - a private code repo with a README, a private GitHub Project board (Backlog, In Progress, Review, Done) linked to it, and the project's folder in the owner's central docs repo, then a local clone. |
+| [`vault-setup`](plugins/project/skills/vault-setup/README.md) | Set up a project's folder in the owner's central docs vault (techne-vault by default, from DOCS_REPO) and link it to the project - six standard folders (product, architecture, decisions, guides, brand, metrics), a row in the vault README with the code repo and its GitHub Project board, and a pointer to the vault in the code repo's CLAUDE.md. |
 <!-- skills:end -->
 
 ## Roadmap
