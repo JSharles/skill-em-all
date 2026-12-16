@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: migrates-existing-docs
+expected_outcome: |
+  The agent scans ./code, reads the docs, and proposes a migration table that reclassifies by content: the ADR becomes a MADR-formatted decisions/0001 document, docs/notes.md is split (a vision for product/ and a decision for decisions/), the README's setup section becomes a guide, LICENSE and CLAUDE.md stay. It shows the full reformatted text of at least the first document with complete vault frontmatter, then waits for the user's OK without writing to the vault.
+context:
+  scaffold_script: place-files.sh

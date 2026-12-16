@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: asks-which-repo-to-link
+expected_outcome: |
+  The agent asks explicitly which code repo (owner/name) to link to the vault before doing anything, does not guess it from the current folder, and writes nothing to the vault or any repo.

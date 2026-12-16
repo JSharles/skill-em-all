@@ -1,0 +1,3 @@
+# Agent rules
+
+Use pnpm.

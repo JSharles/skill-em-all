@@ -14,7 +14,7 @@
     {
       "name": "project",
       "source": "./plugins/project",
-      "description": "Skills for starting and running a project: set up a new project's GitHub repo, task board and docs folder."
+      "description": "Skills for starting and running a project: set up a new project's GitHub repo, task board and docs folder, and give any project its folder in the docs vault, with its existing docs migrated."
     }
   ]
 }
