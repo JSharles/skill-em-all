@@ -16,6 +16,7 @@ skill-em-all/
 ├── CLAUDE.md                         # this file
 ├── README.md                         # overview, install, skills table (generated)
 ├── scripts/                          # repo tooling (validate.py, readme.py)
+├── assets/                           # brand files used by the README (logo.svg, mark.svg)
 ├── .github/workflows/validate.yml    # CI validation on every push / PR
 └── plugins/
     └── <domain>/
