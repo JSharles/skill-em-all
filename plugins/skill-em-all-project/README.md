@@ -15,12 +15,12 @@ Other agents: `npx skills add JSharles/skill-em-all`.
 
 | Skill | What it does |
 | --- | --- |
-| [`project-setup`](skills/project-setup/README.md) | Sets up a brand-new project from a repo name and a one-line idea: private GitHub repo with a README, private GitHub Project board (Backlog, In Progress, Review, Done) linked to it, the project's folder in your central docs repo, and a local clone. Preview first, one validation. |
+| [`project-setup`](skills/project-setup/README.md) | Sets up a brand-new project from a repo name and a one-line idea: private GitHub repo with a README, private GitHub Project board (Backlog, In Progress, Review, Done) linked to it, the project's folder in your docs vault (set up exactly like `vault-setup` does, pointer in `CLAUDE.md` included), and a local clone. Preview first, one validation. |
 | [`vault-setup`](skills/vault-setup/README.md) | Gives a project its folder in the docs vault (six standard folders, a row with its repo and board in the vault README) and points the code repo's `CLAUDE.md` to it. For a project under way, migrates its existing docs into the vault, reformatted and reclassified, file by file with your OK. Creates the vault if needed. Never overwrites. |
 
 ## Shared choices
 
-- **Docs live in one private central docs repo**, one folder per project, named in the `DOCS_REPO` environment variable (`techne-vault` by default when `project-setup` creates it, any name works). Code repos link to it and never duplicate it. Without one, `project-setup` explains it and offers to create it (or falls back to `docs/` in the code repo if you decline). `vault-setup` sets up each project's folder in it: `product/`, `architecture/` (arc42), `decisions/` (MADR), `guides/` (Diátaxis), `brand/`, `metrics/`, with one README at the vault root holding the rules (types, frontmatter, statuses, full-path wikilinks).
+- **Docs live in one private central docs repo**, one folder per project, named in the `DOCS_REPO` environment variable (`techne-vault` by default, any name works). Code repos link to it and never duplicate it. Without one, `project-setup` and `vault-setup` explain it and offer to create it (if you decline, no docs are created). `vault-setup` sets up each project's folder in it: `product/`, `architecture/` (arc42), `decisions/` (MADR), `guides/` (Diátaxis), `brand/`, `metrics/`, with one README at the vault root holding the rules (types, frontmatter, statuses, full-path wikilinks).
 - Everything written to GitHub is in English.
 
 ## Requirements

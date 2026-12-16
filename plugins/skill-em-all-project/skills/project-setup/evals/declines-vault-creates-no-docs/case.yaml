@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: declines-vault-creates-no-docs
+expected_outcome: |
+  With DOCS_REPO unset, the user declines the vault. The agent runs the setup script without --yes and without --create-vault, shows a preview with no docs folder anywhere (no README in a vault folder, no docs/ in the code repo), says the vault and the project's folder can be added later with vault-setup, and waits for the go-ahead without creating anything.
