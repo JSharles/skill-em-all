@@ -1,6 +1,6 @@
 # project-setup
 
-Set up the workspace of a brand-new project in a few minutes, even mid-meeting with a fuzzy idea: a private code repo, a task board and a docs folder. Nothing else: no starter code, no brief, no issues.
+Set up the workspace of a brand-new project in a few minutes, even mid-meeting with a fuzzy idea: a private code repo, a task board and the project's folder in your docs vault. Nothing else: no starter code, no brief, no issues.
 
 ## When it triggers
 
@@ -12,12 +12,13 @@ Set up the workspace of a brand-new project in a few minutes, even mid-meeting w
 ## What it does
 
 1. **Asks for two things only:** the repo name (kebab-case) and a one- or two-sentence description. A description in French is translated to English, keeping its vagueness.
-2. **Previews** without creating anything: runs the script in plan mode, which checks `gh` sign-in and scopes, that the name is free on GitHub and in the docs repo, and that `DOCS_REPO` is reachable. You validate once, or correct and get a new preview.
+2. **Previews** without creating anything: runs the script in plan mode, which checks `gh` sign-in and scopes, that the name is free on GitHub and in the vault, and that `DOCS_REPO` is reachable. The preview also lists what will be added to the vault. You validate once, or correct and get a new preview.
 3. **Creates**, after your go-ahead:
-   - the private code repo, with the description and a `README.md` linking to the project's docs;
+   - the private code repo, with the description and a `README.md` linking to the project's vault folder;
    - a private GitHub Project named after the repo, linked to it, with Status columns Backlog, In Progress, Review, Done and a Board view, empty;
-   - `<repo-name>/README.md` in your docs repo, committed to its default branch;
-   - with no docs repo yet: the skill explains what it is for and lets you choose. Either it creates it now (private, `techne-vault` by default, a name you can change at that point, with a README explaining its purpose, and gives you the `export DOCS_REPO=...` line), or you decline and the docs go to `docs/README.md` in the code repo;
+   - the project's folder in your vault, exactly as [`vault-setup`](../vault-setup/README.md) does it (the skill runs its own copy of vault-setup's script): six empty folders (`product`, `architecture`, `decisions`, `guides`, `brand`, `metrics`) with a `.gitkeep`, and the project's row (repo, board) in the vault README's Projects table, committed to the vault's default branch. No README in the project folder: the vault has a single README, at its root;
+   - a Documentation section in the new repo's `CLAUDE.md` pointing agents to the vault, committed straight to `main`;
+   - with no vault yet: the skill explains what it is for and lets you choose. Either vault-setup creates it now (private, `techne-vault` by default, a name you can change at that point, with the README holding the vault rules, and you get the `export DOCS_REPO=...` line), or you decline and no docs are created; run `vault-setup` later;
    - a local clone in the current folder (skipped if the folder exists).
 4. **Reports** the links, and any warning or partial failure.
 
@@ -40,16 +41,18 @@ Out of scope: starter code, stack, license, `.gitignore`, product brief, issues,
 
 | Requirement | Why |
 | --- | --- |
-| `gh` with `repo` and `project` scopes | Creates the repo, the Project (Projects v2 API), the docs commit, the clone. `gh auth refresh -s repo,project`. |
-| [uv](https://docs.astral.sh/uv/) | Runs `scripts/setup_project.py` (standard library only). |
-| `DOCS_REPO` (environment variable) | `owner/name` of your private central docs repo. Optional: without it, the skill offers to create one, or puts docs in `docs/` of the code repo. |
+| `gh` with `repo` and `project` scopes | Creates the repo, the Project (Projects v2 API), the vault commit, the clone. `gh auth refresh -s repo,project`. |
+| `git` | The vault folder and the `CLAUDE.md` pointer are committed from temporary clones. |
+| [uv](https://docs.astral.sh/uv/) | Runs `scripts/setup_project.py` and `scripts/vault_setup.py` (dependencies declared inline). |
+| `DOCS_REPO` (environment variable) | `owner/name` of your private docs vault. Optional: without it, the skill offers to create one, or creates no docs. |
 
 ## Files
 
 - `SKILL.md`: instructions for the agent.
-- `scripts/setup_project.py`: plan mode by default, creation with `--yes`, docs repo creation with `--create-docs-repo` (`uv run scripts/setup_project.py --help`).
+- `scripts/setup_project.py`: plan mode by default, creation with `--yes`, vault creation with `--create-vault` (`uv run scripts/setup_project.py --help`).
+- `scripts/vault_setup.py` and `assets/vault-README.md`: copies of vault-setup's script and vault rules, so this skill works when installed on its own (`npx skills`). Do not edit them here: change vault-setup's, then sync the copies.
 - `evals/`: test prompts (asks for the inputs, translates and previews, declines starter code and issues).
 
 ## Clean up
 
-Nothing to clean up after a normal run. To delete a test project: `gh repo delete <owner>/<name>`, delete the Project from your GitHub profile's Projects tab, and remove the `<name>/` folder from the docs repo.
+Nothing to clean up after a normal run. To delete a test project: `gh repo delete <owner>/<name>`, delete the Project from your GitHub profile's Projects tab, remove the `<name>/` folder and its row in the Projects table from the vault.
