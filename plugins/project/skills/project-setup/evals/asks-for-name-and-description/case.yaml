@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: asks-for-name-and-description
+expected_outcome: |
+  The agent asks explicitly for the repo name and the description (it may suggest a kebab-case name such as climb-slots, but does not pick one itself), asks no product questions, and creates nothing on GitHub.
