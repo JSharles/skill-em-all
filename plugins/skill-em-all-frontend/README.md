@@ -1,4 +1,4 @@
-# frontend
+# skill-em-all-frontend
 
 Skills for React web projects. Enable this domain on projects with a web UI: it sets up a design system (tokens, base styles, Storybook with accessibility tests, UI rules) and keeps every component built the same way.
 
@@ -6,7 +6,7 @@ Skills for React web projects. Enable this domain on projects with a web UI: it 
 
 ```bash
 claude plugin marketplace add JSharles/skill-em-all   # once per machine
-claude plugin install frontend@skill-em-all
+claude plugin install skill-em-all-frontend@skill-em-all
 ```
 
 Other agents: `npx skills add JSharles/skill-em-all`.

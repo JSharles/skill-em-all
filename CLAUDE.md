@@ -19,7 +19,7 @@ skill-em-all/
 ├── assets/                           # brand files used by the README (logo.svg, mark.svg)
 ├── .github/workflows/validate.yml    # CI validation on every push / PR
 └── plugins/
-    └── <domain>/
+    └── skill-em-all-<domain>/
         ├── .claude-plugin/plugin.json
         ├── README.md                 # domain documentation
         └── skills/
@@ -48,6 +48,7 @@ There is no closed list of domains. They appear as real skills need them.
 - A domain groups skills that would be enabled together on the same kind of project, because a plugin installs and enables as a whole.
 - If a domain grows too big or too mixed, propose splitting it.
 - Domain and skill names: English, kebab-case, short and explicit.
+- Every plugin name starts with `skill-em-all-`, and its folder has the same name: `plugins/skill-em-all-<domain>/`. In Claude Code a skill's namespace is its plugin name (`/skill-em-all-project:vault-setup`), so the prefix shows where a skill comes from and avoids clashes with other marketplaces. `scripts/validate.py` enforces it.
 - Do not create domains or example skills in advance.
 
 ## Conventions
@@ -71,8 +72,8 @@ There is no closed list of domains. They appear as real skills need them.
 
 **Documentation**
 Documentation is written as the collection grows, never left for later. CI fails when it is missing.
-- Every domain has `plugins/<domain>/README.md`: what the domain is for (the kind of project it fits), install command, a table of its skills with one line each, shared requirements.
-- Every skill has `plugins/<domain>/skills/<name>/README.md`, written for a human (`SKILL.md` is for the agent): what it does, example phrasings that trigger it, the steps it takes, requirements (tools, environment variables), files, and anything to clean up afterwards.
+- Every domain has `plugins/skill-em-all-<domain>/README.md`: what the domain is for (the kind of project it fits), install command, a table of its skills with one line each, shared requirements.
+- Every skill has `plugins/skill-em-all-<domain>/skills/<name>/README.md`, written for a human (`SKILL.md` is for the agent): what it does, example phrasings that trigger it, the steps it takes, requirements (tools, environment variables), files, and anything to clean up afterwards.
 - Any change to a skill updates its README and the domain README in the same PR.
 
 **Root README**
@@ -84,10 +85,10 @@ Documentation is written as the collection grows, never left for later. CI fails
 1. Start `skill-creator`.
 2. Pick the domain (existing or new, see "Domains").
 3. Check that no existing skill already covers the same need. If one does, propose extending it instead.
-4. For a new domain: create `plugins/<domain>/.claude-plugin/plugin.json` (version `0.1.0`) and add its entry to `.claude-plugin/marketplace.json`.
-5. Create the skill in `plugins/<domain>/skills/<name>/`, with its `README.md`, and add it to the domain's `README.md`.
+4. For a new domain: create `plugins/skill-em-all-<domain>/.claude-plugin/plugin.json` (version `0.1.0`) and add its entry to `.claude-plugin/marketplace.json`.
+5. Create the skill in `plugins/skill-em-all-<domain>/skills/<name>/`, with its `README.md`, and add it to the domain's `README.md`.
 6. Bump the plugin version, then run `uv run scripts/readme.py` and `uv run scripts/validate.py`.
-7. Give the owner the local test command (`claude --plugin-dir ./plugins/<domain>`), then prepare the commit on a branch. Do not push without the owner's approval.
+7. Give the owner the local test command (`claude --plugin-dir ./plugins/skill-em-all-<domain>`), then prepare the commit on a branch. Do not push without the owner's approval.
 
 ## Working with the owner
 
