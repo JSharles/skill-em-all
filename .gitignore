@@ -24,6 +24,3 @@ npm-debug.log*
 
 # skill-creator working directories (test runs, benchmarks)
 *-workspace/
-
-# capture-skill worktrees (one per skill in progress)
-.worktrees/

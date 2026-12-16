@@ -15,7 +15,7 @@ claude plugin marketplace add JSharles/skill-em-all
 Then install the domains you want (from the shell, or with `/plugin` in a session):
 
 ```bash
-claude plugin install meta@skill-em-all
+claude plugin install frontend@skill-em-all
 ```
 
 Pull new versions later with:
@@ -31,7 +31,7 @@ claude plugin marketplace update skill-em-all
 npx skills add JSharles/skill-em-all --list
 
 # install one skill globally for one agent
-npx skills add JSharles/skill-em-all --skill capture-skill -g -a cursor
+npx skills add JSharles/skill-em-all --skill design-system-setup -g -a cursor
 ```
 
 ## Domains and skills
@@ -47,16 +47,6 @@ Install: `/plugin install frontend@skill-em-all`
 | --- | --- |
 | [`design-system-component`](plugins/frontend/skills/design-system-component/README.md) | Add a new component to a project's design system, or modify an existing one (new variant, size, state, prop, style or behavior fix), following its rules - React Aria Components for behavior, CSS Modules reading semantic tokens only, a Storybook story per state with play-function tests and accessibility checks. |
 | [`design-system-setup`](plugins/frontend/skills/design-system-setup/README.md) | Set up a design system in a React + TypeScript + Vite project, or change its theme later. |
-
-### [`meta`](plugins/meta/README.md) (v0.1.0)
-
-Skills for growing this collection: turn a procedure from any conversation into a new skill and open a PR.
-
-Install: `/plugin install meta@skill-em-all`
-
-| Skill | What it does |
-| --- | --- |
-| [`capture-skill`](plugins/meta/skills/capture-skill/README.md) | Turn a procedure done in the current conversation into a reusable skill in the skill-em-all collection, then open a pull request for it. |
 
 ### [`project`](plugins/project/README.md) (v0.1.0)
 
