@@ -12,7 +12,8 @@ Checks:
     plugin entry points to an existing ./plugins/<name> directory whose
     plugin.json has the same name and a semver version;
   - every plugins/<domain>/skills/<skill>/SKILL.md has YAML frontmatter with a
-    non-empty `description` and a `name` equal to the folder name;
+    non-empty `description` of at most 1024 characters and a `name` equal to
+    the folder name;
   - domain and skill names are kebab-case;
   - every plugin directory is listed in marketplace.json;
   - every domain has a README.md that mentions each of its skills, and every
@@ -37,6 +38,7 @@ import yaml
 
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
+MAX_DESCRIPTION = 1024  # Agent Skills limit, enforced by the Claude marketplace
 SKIP_DIRS = {".git", ".worktrees", "node_modules", ".venv", "__pycache__"}
 
 
@@ -145,6 +147,9 @@ def validate(root: Path) -> list[str]:
             desc = fm.get("description")
             if not isinstance(desc, str) or not desc.strip():
                 errors.append(f"{rel(skill_md)}: `description` is missing or empty")
+            elif len(desc) > MAX_DESCRIPTION:
+                errors.append(f"{rel(skill_md)}: `description` is {len(desc)} characters, the limit is "
+                              f"{MAX_DESCRIPTION} (claude.ai cuts it and the marketplace warns)")
 
     # 4. README skills table is current.
     sys.path.insert(0, str(Path(__file__).resolve().parent))
