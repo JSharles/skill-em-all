@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: links-several-repos
+expected_outcome: |
+  The agent treats acme as one vault project with two code repos: it plans init for the acme folder with both me/acme-api and me/acme-web (one --repo each), scans both ./api and ./web, and proposes one migration table covering both repos with the source repo of each file. The shared product description in the two READMEs becomes one product document, not two; the Next.js choice becomes a decision record. It plans a vault pointer for each repo and waits for the user's OK without writing anything.
+context:
+  scaffold_script: place-files.sh

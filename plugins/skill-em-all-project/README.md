@@ -16,7 +16,7 @@ Other agents: `npx skills add JSharles/skill-em-all`.
 | Skill | What it does |
 | --- | --- |
 | [`project-setup`](skills/project-setup/README.md) | Sets up a brand-new project from a repo name and a one-line idea: private GitHub repo with a README, private GitHub Project board (Backlog, In Progress, Review, Done) linked to it, the project's folder in your docs vault (set up exactly like `vault-setup` does, pointer in `CLAUDE.md` included), and a local clone. Preview first, one validation. |
-| [`vault-setup`](skills/vault-setup/README.md) | Gives a project its folder in the docs vault (six standard folders, a row with its repo and board in the vault README) and points the code repo's `CLAUDE.md` to it. For a project under way, migrates its existing docs into the vault, reformatted and reclassified, file by file with your OK. Creates the vault if needed. Never overwrites. |
+| [`vault-setup`](skills/vault-setup/README.md) | Gives a project its folder in the docs vault (six standard folders, a row with its code repos and board in the vault README) and points each repo's `CLAUDE.md` to it. A project can span several repos. For a project under way, migrates its existing docs into the vault, reformatted and reclassified, file by file with your OK. Creates the vault if needed. Never overwrites. |
 | [`vault-capture`](skills/vault-capture/README.md) | Files decisions, guides, product docs and graphic assets into the project's vault folder, in the vault's formats (MADR, arc42, Diátaxis) with frontmatter and links to related docs. On demand, or at the end of a task where a real decision was made. Short list first, full text next, nothing written without your OK. |
 
 ## Shared choices
