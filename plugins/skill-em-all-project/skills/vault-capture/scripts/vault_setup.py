@@ -14,9 +14,11 @@ and none of them overwrites a document unless it is named with --replace.
 
   init     Create the project's folder in the vault (product/ architecture/
            decisions/ guides/ brand/ metrics/, each with a .gitkeep), add the
-           project's row (code repo, board) to the vault README's Projects
+           project's row (code repos, board) to the vault README's Projects
            table, and create the vault itself (private repo + README) when
-           --create-vault is given. Existing folders and rows are kept: only
+           --create-vault is given. A project can have several code repos
+           (--repo once per repo); running init again with a new --repo adds
+           it to the project's row. Existing folders and rows are kept: only
            what is missing is added.
   scan     List the documentation already in a code repo (README, docs/,
            ADRs...) with a hint of where each file could go in the vault.
@@ -78,6 +80,7 @@ STATUSES = {"draft", "active", "superseded", "archived"}
 REQUIRED = ["type", "project", "status", "created", "updated"]
 RELATIONS = ["related", "based_on", "supersedes"]
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+REPO_SLUG = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 NAME_PATTERNS = {
     "decisions": re.compile(r"^\d{4}-[a-z0-9]+(-[a-z0-9]+)*\.md$"),
     "architecture": re.compile(r"^\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.md$"),
@@ -218,19 +221,26 @@ class Vault:
 # --------------------------------------------------------------------------- README table
 
 
-def project_row(project: str, repo: str | None, board: str | None) -> str:
-    repo_cell = f"[{repo}](https://github.com/{repo})" if repo else "—"
+REPO_LINK = re.compile(r"\[([^\]]+)\]\(https://github\.com/[^)]+\)")
+OLD_HEADER, NEW_HEADER = "| Project | Code repo | Board |", "| Project | Code repos | Board |"
+
+
+def repo_cell(repos: list[str]) -> str:
+    return "<br>".join(f"[{r}](https://github.com/{r})" for r in repos) if repos else "—"
+
+
+def project_row(project: str, repos: list[str], board: str | None) -> str:
     board_cell = f"[Board]({board})" if board else "—"
-    return f"| `{project}` | {repo_cell} | {board_cell} |"
+    return f"| `{project}` | {repo_cell(repos)} | {board_cell} |"
 
 
 def cells(row: str) -> list[str]:
     return [c.strip() for c in row.strip().strip("|").split("|")]
 
 
-def update_readme(text: str | None, vault_name: str, project: str, repo: str | None,
+def update_readme(text: str | None, vault_name: str, project: str, repos: list[str],
                   board: str | None) -> tuple[str, list[str], list[str]]:
-    """Return (new text, changes, warnings). Adds only: never rewrites a filled cell."""
+    """Return (new text, changes, warnings). Adds only: new repos join the row, a filled board is kept."""
     changes, warnings = [], []
     if text is None:
         text = README_TEMPLATE.read_text(encoding="utf-8").replace("__VAULT_NAME__", vault_name)
@@ -242,18 +252,30 @@ def update_readme(text: str | None, vault_name: str, project: str, repo: str | N
     head, rest = text.split(START, 1)
     table, tail = rest.split(END, 1)
     lines = [l for l in table.strip("\n").split("\n") if l.strip()]
-    new_row = project_row(project, repo, board)
+    if lines and lines[0].strip() == OLD_HEADER:
+        lines[0] = NEW_HEADER
+        changes.append("README.md: rename the Projects table's column to 'Code repos' (a project can have several)")
+    new_row = project_row(project, repos, board)
     for i, line in enumerate(lines):
         c = cells(line)
         if c and c[0].strip("`") == project:
-            old, new = c, cells(new_row)
-            merged = [o if o != "—" else n for o, n in zip(old, new)]
-            for o, n, label in zip(old[1:], new[1:], ["code repo", "board"]):
-                if o != "—" and n != "—" and o != n:
-                    warnings.append(f"README.md already links {project}'s {label} to {o}: kept as is (not {n})")
-            if merged != old:
+            old_repos = REPO_LINK.findall(c[1])
+            added = [r for r in repos if r not in old_repos]
+            repos_cell = repo_cell(old_repos + added) if added else c[1]
+            board_cell = c[2]
+            new_board = cells(new_row)[2]
+            if board_cell == "—":
+                board_cell = new_board
+            elif new_board != "—" and new_board != board_cell:
+                warnings.append(f"README.md already links {project}'s board to {board_cell}: kept as is (not {new_board})")
+            merged = [c[0], repos_cell, board_cell]
+            if merged != c[:3]:
                 lines[i] = "| " + " | ".join(merged) + " |"
-                changes.append(f"README.md: fill the empty cells of {project}'s row")
+                if added:
+                    changes.append(f"README.md: link {', '.join(added)} to {project}'s row"
+                                   + (f" (already linked: {', '.join(old_repos)})" if old_repos else ""))
+                if board_cell != c[2]:
+                    changes.append(f"README.md: link the board to {project}'s row")
             break
     else:
         lines.append(new_row)
@@ -283,26 +305,31 @@ def cmd_init(args: argparse.Namespace, tmp: Path) -> int:
         raise Blocked(f"project name '{args.project}' is not kebab-case (use the code repo's name, e.g. room-booking)")
     warnings: list[str] = []
     board = args.board
-    if args.repo:
-        if not gh_exists(f"repos/{args.repo}"):
-            raise Blocked(f"code repo {args.repo} not found or not accessible")
-        if not board and not args.no_board:
+    repos = list(dict.fromkeys(args.repo or []))
+    for repo in repos:
+        if not REPO_SLUG.match(repo):
+            raise Blocked(f"code repo '{repo}' is not owner/name")
+        if not gh_exists(f"repos/{repo}"):
+            raise Blocked(f"code repo {repo} not found or not accessible")
+    if repos and not board and not args.no_board:
+        boards: dict[str, dict] = {}
+        for repo in repos:
             try:
-                boards = find_boards(args.repo)
+                for b in find_boards(repo):
+                    boards.setdefault(b["url"], b)
             except Failed as e:
-                boards = []
                 warnings.append(str(e))
-            if len(boards) == 1:
-                board = boards[0]["url"]
-            elif len(boards) > 1:
-                warnings.append("several boards are linked to the repo, none is used: pass --board with one of "
-                                + ", ".join(f"{b['title']} <{b['url']}>" for b in boards))
+        if len(boards) == 1:
+            board = next(iter(boards))
+        elif len(boards) > 1:
+            warnings.append("several boards are linked to the code repos, none is used: pass --board with one of "
+                            + ", ".join(f"{b['title']} <{b['url']}>" for b in boards.values()))
     vault = Vault(args, tmp, allow_create=True)
     vault.check_push(args.no_push)
     root = vault.dir / args.project
     readme_path = vault.dir / "README.md"
     old = readme_path.read_text(encoding="utf-8") if readme_path.exists() else None
-    readme, changes, w = update_readme(old, vault.name, args.project, args.repo, board)
+    readme, changes, w = update_readme(old, vault.name, args.project, repos, board)
     warnings += w
     touched = ["README.md"] if readme != old else []
     missing = [f for f in FOLDERS if not (root / f).is_dir()]
@@ -319,7 +346,7 @@ def cmd_init(args: argparse.Namespace, tmp: Path) -> int:
     print(f"  Vault          {vault.slug or vault.dir}" + (" (private, NEW)" if vault.new else "")
           + (f" (local clone {vault.dir})" if vault.local and vault.slug else ""))
     print(f"  Project        {args.project}/")
-    print(f"  Code repo      {args.repo or '— (none linked)'}")
+    print(f"  Code repos     {', '.join(repos) or '— (none given)'}")
     print(f"  Board          {board or '— (none linked)'}")
     for c in changes:
         print(f"  Change         {c}")
@@ -738,10 +765,12 @@ def main() -> int:
         sp.add_argument("--yes", action="store_true", help="apply the plan (otherwise only print it)")
 
     sp = sub.add_parser("init", help="create the project's folder in the vault and its Projects row",
-                        epilog="Example: vault_setup.py init --project room-booking --repo me/room-booking --yes")
+                        epilog="Example: vault_setup.py init --project room-booking --repo me/room-api --repo me/room-web --yes")
     sp.add_argument("--project", required=True, help="project folder name, kebab-case (usually the code repo name)")
-    sp.add_argument("--repo", help="owner/name of the code repo to link")
-    sp.add_argument("--board", help="URL of the GitHub Project to link (default: the one linked to --repo, if only one)")
+    sp.add_argument("--repo", action="append", metavar="OWNER/NAME",
+                    help="code repo to link; repeat for a project with several repos (one already linked is kept)")
+    sp.add_argument("--board", help="URL of the GitHub Project to link (default: the one linked to the repos, "
+                                    "if there is only one)")
     sp.add_argument("--no-board", action="store_true", help="do not look for a board")
     sp.add_argument("--create-vault", nargs="?", const=DEFAULT_VAULT_NAME, metavar="NAME",
                     help=f"no vault yet: create it, private, with this name (default: {DEFAULT_VAULT_NAME})")

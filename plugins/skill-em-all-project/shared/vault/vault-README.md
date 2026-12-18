@@ -9,7 +9,7 @@ The vault is plain Markdown with YAML frontmatter and full-path wikilinks, so an
 ```
 __VAULT_NAME__/
 ├── README.md          # this file: the rules every document follows
-└── <project>/         # one folder per project, named after its code repo
+└── <project>/         # one folder per project, usually named after its code repo
     ├── product/       # vision, requirements, personas, user research
     ├── architecture/  # arc42, one file per section
     ├── decisions/     # architecture decision records (MADR)
@@ -109,6 +109,6 @@ tags:
 One row per project, added by the `vault-setup` skill.
 
 <!-- projects:start -->
-| Project | Code repo | Board |
+| Project | Code repos | Board |
 | --- | --- | --- |
 <!-- projects:end -->
